@@ -33,7 +33,7 @@ Use the [DIY guide](diy-badge.md) for wiring and the [ESP32 firmware README](../
 
 ## V2: a later design
 
-The Baochip-based badge is a planned successor. Its firmware target is a placeholder, not an alternative you can use today.
+The Baochip-based badge is a planned successor. Its firmware runs on a Dabao evaluation board on the bench ([crates/dabao](../crates/dabao/README.md)), and the board's circuit is a first pass on paper ([hardware/v2](../hardware/v2/README.md)). It is not an alternative you can use today.
 
 See [Project status](status.md) before choosing a hardware path. The longer [manufacturing notes](manufacturing.md) and [roadmap](plan.md) are development references, not purchasing or assembly instructions.
 

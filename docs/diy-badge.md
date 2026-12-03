@@ -7,7 +7,7 @@ Three boards exist or are drawn.
 | Board | What it is | Tier | Status |
 |---|---|---|---|
 | **The DIY Arduino build** | An Arduino Nano ESP32, a Waveshare 1.54" e-paper module and two buttons on jumper wires. The firmware runs here. | T1 | On the bench. Runs the pile and the ceremony with a laptop standing in for the other cards. |
-| **V1** | A 54 × 86 mm board that a Raspberry Pi Pico 2 solders onto, with the raw panel, two switches, a coin cell, magnets and pogo pins for the pile, in a printed tray. | T1 today, chip being wired | Drawn and checked in KiCad, with the NXP SE051 on the board. Five are quoted and about to be ordered. |
+| **V1** | A 54 × 86 mm board that a Raspberry Pi Pico 2 solders onto, with the raw panel, two switches, a coin cell, magnets and pogo pins for the pile, in a printed tray. | T1 today, chip being wired | Drawn and checked in KiCad, with the NXP SE051 on the board. None ordered yet: reviewed, revised and quoted again on 2026-11-30. |
 | **V2** | The card: the Baochip-1x on a credit-card board about 3 mm thick, the e-paper glass on top, magnets and pads for the pile. | T3; T4 for anyone who inspects the chip | Designed once the power and chip questions are answered. Baochip boards ship 15 December 2026. |
 
 All three run the same Rust core and the same ceremony. The four trait implementations are the only part that belongs to a board.
@@ -21,7 +21,7 @@ All three run the same Rust core and the same ceremony. The four trait implement
 
 ## Build it yourself
 
-Two boards you can build today on a breadboard or with jumper wires, with the same panel and the same two buttons. The Arduino Nano ESP32 is the one the firmware runs on now. The Raspberry Pi Pico 2 is wired the way V1 is, so the firmware port for V1 will run on this build unchanged.
+Three boards you can build today on a breadboard or with jumper wires, with the same panel and the same two buttons. The Arduino Nano ESP32 is the one the firmware runs on now. The Raspberry Pi Pico 2 is wired the way V1 is, so the firmware port for V1 will run on this build unchanged.
 
 ### Parts for either build
 
@@ -119,6 +119,29 @@ Firmware: [`crates/rp2350`](../crates/rp2350/README.md), the four board modules 
 
 What the Pico build adds over the Nano: no radio on the chip, a flash chip that holds the pad, and the exact pin map of the board you can order.
 
+### Dabao
+
+The Dabao is the Baochip-1x, the chip V2 is built on, on an evaluation board the shape of a Pico. Build this one to work on V2's firmware, not to carry a circle: the board has to be put in the chip's developer mode, which cannot be undone and lets anyone holding the board read what it stores.
+
+| Module pin | Dabao pin | Chip pad |
+|---|---|---|
+| VCC | 36 | 3V3 |
+| GND | 13 | GND |
+| DIN | 12 | PC1 |
+| CLK | 14 | PC0 |
+| CS | 10 | PC3 |
+| DC | 11 | PC2 |
+| RST | 9 | PC7 |
+| BUSY | 7 | PC8 |
+
+Button A (left) goes between pin 34 (PB4) and GND, button B (right) between pin 35 (PB5) and GND; pin 33 is the ground beside them. Leave pins 1, 15 and 16 unconnected: the bootloader and the Xous console use them.
+
+![Wiring a Dabao: the module's signals to pins 7, 9 to 12 and 14 on the left column with ground on pin 13, its VCC to 3V3 on pin 36, and the two buttons to pins 34 and 35 with their ground on pin 33](diagrams/dabao-wiring.svg)
+
+Firmware: [`crates/dabao`](../crates/dabao/README.md), which has the build, the flashing steps and what has been run. On a bare board, with no panel and no buttons, it completed a ceremony with the laptop as the other cards over USB and kept the circle in the chip's own memory. The panel and the buttons are not wired yet. There is no link to a second board: the Dabao's one UART is the Xous console.
+
+What the Dabao build adds over the Pico: the pad is in the chip that does the arithmetic on it, with no flash chip and no bus between them. What it lacks today is everything that would make that matter: a locked boot chain, a link to another card, and NFC.
+
 ## V1
 
 V1 is the first badge anyone can order: a complete badge, designed with low risk, and not a thin one. It is a 54 × 86 mm two-layer board that a Raspberry Pi Pico 2 solders onto flat through its castellations. The Pico 2 brings its own crystal, flash, regulator, micro-USB and ROM bootloader, so no chip-level question lands on V1. The RP2350 has no radio, so "no radio during the ceremony" is a fact about the silicon.
@@ -131,7 +154,7 @@ The design, the pin map, the case and the review list before ordering are in [ha
 
 ## V2: the card
 
-V2 is the product. The chip is the Baochip-1x: a 350 MHz VexRiscv RV32-IMAC core with an MMU, four 700 MHz PicoRV I/O cores, 4 MiB of on-chip RRAM, 2 MiB of SRAM, USB as a high-speed device, and no radio. It has its own true random number generator and a key store with one-way counters, which is why it is T3 on its own. Most of the chip's RTL is published, and its package lets an owner compare the die with the design under an infrared microscope, which is T4. The Dabao is the chip on a small evaluation board, $12 from Crowd Supply, shipping 15 December 2026. The firmware for it, `crates/dabao`, is a planned Xous app that will develop in hosted mode on a laptop with the chip's emulator (roadmap M4c). It is not started.
+V2 is the product. The chip is the Baochip-1x: a 350 MHz VexRiscv RV32-IMAC core with an MMU, four 700 MHz PicoRV I/O cores, 4 MiB of on-chip RRAM, 2 MiB of SRAM, USB as a high-speed device, and no radio. It has its own true random number generator and a key store with one-way counters, which is why it is T3 on its own. Most of the chip's RTL is published, and its package lets an owner compare the die with the design under an infrared microscope, which is T4. The Dabao is the chip on a small evaluation board, $12 from Crowd Supply. The firmware for it, [`crates/dabao`](../crates/dabao/README.md), is a Xous app that runs on the board today: see [Dabao](#dabao) above. The circuit for the card, with the NFC part and its antenna, is a first pass in [hardware/v2](../hardware/v2/README.md).
 
 The card is designed once the power and chip questions in [docs/manufacturing.md](manufacturing.md) are answered. The rest of this section is the benchmark it is designed to.
 
@@ -163,5 +186,5 @@ Implement the four HAL traits (`Entropy`, `PadStore`, `Display`, `Link`) in a cr
 ## Open questions
 
 1. Whether a coin cell survives a ceremony and a refresh. One afternoon with a current meter on the Nano decides the battery and the thickness of V2.
-2. Which Dabao I/Os carry SPI and UART, and whether a header can be fitted without soldering.
+2. How a Baochip badge links to the card above and below it. The Dabao's SPI pins are settled ([crates/dabao](../crates/dabao/README.md#wiring)), but its one UART is the Xous console ([hardware/v2](../hardware/v2/README.md#links)).
 3. Whether the PIN is entered on the badge's two buttons or on the phone over USB. On the badge is the point of a PIN.
