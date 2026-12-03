@@ -67,7 +67,7 @@ Here's the order I built it in:
 1. I ran the Pico 2 and the screen on a breadboard first, wired as in the first diagram, until the firmware finished a ceremony there.
 2. I soldered the Pico flat along the top of the perfboard and put the two buttons below it.
 3. The screen sits over the Pico on four standoffs. Its cable plugs onto a row of header pins on the back.
-4. The Click board hangs off the back on jumper wires. The transistor goes in its 3.3 V line. The 1 kΩ on the transistor's base is three 330 Ω resistors in series.
+4. The Click board hangs off the back on jumper wires. The transistor goes in its 3.3 V line.
 5. I flashed the firmware and ran the self-test.
 
 It didn't work when I finished soldering. With a meter and a pin test I added to the firmware, I found four faults:
@@ -84,17 +84,13 @@ It didn't work when I finished soldering. With a meter and a pin test I added to
 
 ## Getting the tap to work
 
-Pairing uses NFC, with button presses on the badge to approve it. The first problem was getting the chip to answer the phone at all.
+Pairing uses NFC, with button presses on the badge to approve it. A real phone paired with the bench badge by tap on November 1. I hit three problems, and here's how I fixed each.
 
-The SE051 chooses its interface when it powers up. When the badge supplies power, the chip uses the wired connection and stays there until power is removed. I counted 308 restarts with a phone on the antenna. It never answered the phone.
+**The chip wouldn't answer the phone.** The SE051 chooses its interface when it powers up. When the badge supplies power, the chip uses the wired connection and stays there until power is removed, so it never answered the phone. The fix is the transistor: the badge cuts power to the chip so the phone's NFC field powers it instead. Pressing the left button opens a two-minute window for a tap. A switch on the Click board also has to be set to EN, or it holds the chip's enable pin high and the firmware can't control it.
 
-That's why there's a transistor. The badge cuts power to the chip so the phone's NFC field can power it instead. Pressing the left button opens a two-minute window for a tap.
+**Face ID interrupted the tap.** The app asked for Face ID in the middle of the NFC session, and the tap failed. The app now asks for Face ID before the session starts.
 
-There was also a switch on the Click board holding the chip's enable pin high. The firmware couldn't control that pin until I moved the switch.
-
-Then the first real tap failed because Face ID appeared in the middle of it. I moved Face ID ahead of the NFC session. On November 1, a real phone paired with the bench badge by tap.
-
-After pairing, the app asked for another tap for each set of chat keys it needed. I've changed that to one tap for all the waiting keys. The updated flow has run against the real chip from a laptop using the app's pairing code; the new Card screen still needs a test on a phone.
+**The app asked for a tap per set of chat keys.** After pairing, it wanted another tap for each set of keys it needed. One tap now collects all the waiting keys. I still need to test that on a phone.
 
 ## Where the boards stand
 
