@@ -1,3 +1,7 @@
+<!-- boardrepo-badge:v1 -->
+[![View on BoardRepo](https://boardrepo.com/badge/github.svg?v=2)](https://boardrepo.com/b/fa15f2e8-1b84-4702-b02a-006d4f0a5425?ref=github-readme)
+<!-- /boardrepo-badge:v1 -->
+
 # Cahoots
 
 Cahoots is a private network that only exists between people who have met in person. Meeting takes five minutes in a room: your devices make a shared secret that nobody outside the room has seen. After that you can message, log in and tunnel to each other with keys that no server ever had, and the keys rotate from that secret for years.
