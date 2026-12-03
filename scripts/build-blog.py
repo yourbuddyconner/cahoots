@@ -10,8 +10,9 @@ site output directory:
   blog/feed.xml                   RSS
   og/blog-<slug>.html             the Open Graph card source
   assets/og-blog-<slug>.png       the card rendered with headless Chrome
-  assets/hero-blog-<slug>.png     a 1600x800 picture for the top of the post, unless the
-                                  front matter names an `image`
+  assets/hero-blog-<slug>.png     a 1600x800 picture for the top of the post, drawn by the
+                                  front matter's `cover` (faces, badge, bits; digit groups
+                                  if none), unless the front matter names an `image`
 
 Run from the repository root:
 
@@ -88,6 +89,7 @@ def read_post(path):
         "learn": learn if isinstance(learn, list) else [learn],
         "tags": tags,
         "image": meta.get("image", ""),
+        "cover": meta.get("cover", ""),
         "slug": slug,
         "body": body,
         "feed_body": feed_body,
@@ -203,9 +205,9 @@ def hero_src(p):
     return p["image"] or f"/assets/hero-blog-{p['slug']}.png"
 
 
-def hero_card(p):
-    """A 1600x800 picture for the top of a post: a Numbers Station page of digit groups,
-    seeded by the slug so every post gets its own, with the site's glow behind it."""
+def cover_digits(p):
+    """A Numbers Station page of digit groups, seeded by the slug. The cover of a post that
+    names no other."""
     import hashlib
     h = hashlib.sha256(p["slug"].encode()).digest()
     rng = int.from_bytes(h, "big")
@@ -218,24 +220,88 @@ def hero_card(p):
         rows.append(" ".join(groups))
     seq = int.from_bytes(h[:2], "big")
     lines = "".join(f'<div class="row"><span class="seq">seq {seq + i}</span>{row}</div>' for i, row in enumerate(rows))
+    css = """.page { position: absolute; inset: 0; padding: 88px 120px; display: flex; flex-direction: column; justify-content: center; gap: 22px; font-size: 40px; letter-spacing: 0.14em; color: #e5a33a; }
+.row { white-space: nowrap; opacity: .92; }
+.row:nth-child(2n) { opacity: .55; }
+.row:nth-child(3n) { opacity: .38; }
+.seq { display: inline-block; width: 190px; font-size: 20px; letter-spacing: 0; color: #6b6b74; }
+.fade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,11,0.85), rgba(10,10,11,0) 30%, rgba(10,10,11,0) 70%, rgba(10,10,11,0.85)); }"""
+    return css, f'<div class="page">{lines}</div><div class="fade"></div>'
+
+
+def cover_faces(p):
+    """Five cahoot faces in a ring, every pair joined: a circle of people."""
+    import math
+    sys.path.insert(0, str(ROOT / "site" / "art"))
+    from gen import PUNK_SEEDS, punk_pixels
+    cx, cy, radius, cell = 800, 400, 262, 6
+    side = 26 * cell
+    spots = [(cx + radius * math.sin(2 * math.pi * k / 5), cy - radius * math.cos(2 * math.pi * k / 5) + 26) for k in range(5)]
+    out = []
+    for i in range(5):
+        for j in range(i + 1, 5):
+            (x1, y1), (x2, y2) = spots[i], spots[j]
+            out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#e5a33a" stroke-width="2" opacity=".5"/>')
+    for (x, y), seed in zip(spots, PUNK_SEEDS):
+        x0, y0 = x - side / 2, y - side / 2
+        out.append(f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{side}" height="{side}" rx="10" fill="#f0dcbd"/>')
+        for r, row in enumerate(punk_pixels(seed)):
+            for c, ch in enumerate(row):
+                if ch == "#":
+                    out.append(f'<rect x="{x0 + (c + 1) * cell:.0f}" y="{y0 + (r + 1) * cell:.0f}" width="{cell}" height="{cell}" fill="#0a0a0b"/>')
+    return "", f'<svg width="1600" height="800" viewBox="0 0 1600 800" shape-rendering="crispEdges">{"".join(out)}</svg>'
+
+
+def cover_badge(p):
+    """A perfboard's grid of holes with the badge's screen in the middle and a button either side."""
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="none" stroke="#e5a33a" stroke-width="2" opacity=".32"/>'
+                   for y in range(40, 800, 40) for x in range(40, 1600, 40))
+    button = lambda x: (f'<rect x="{x - 62}" y="538" width="124" height="124" rx="10" fill="#141416" stroke="#3a3a41" stroke-width="2"/>'
+                        f'<circle cx="{x}" cy="600" r="36" fill="#0a0a0b" stroke="#6b6b74" stroke-width="2"/>')
+    css = """.screen { position: absolute; left: 560px; top: 150px; width: 480px; height: 480px; box-sizing: border-box; background: #ecebe6; border: 10px solid #d9d7d0; border-radius: 6px; color: #1d1d1f; font-size: 30px; line-height: 1.5; text-align: center; display: flex; flex-direction: column; }
+.screen .say { flex: 1; display: flex; align-items: center; justify-content: center; }
+.screen .foot { border-top: 2px solid #1d1d1f; margin: 0 22px; padding: 12px 0 16px; font-size: 22px; }"""
+    return css, f"""<svg width="1600" height="800" viewBox="0 0 1600 800">{dots}{button(360)}{button(1240)}</svg>
+<div class="screen"><div class="say">paired with Mini Me<br>hold the phone<br>again</div><div class="foot">A+B&nbsp;&nbsp;done</div></div>"""
+
+
+def cover_bits(p):
+    """Three rows of 128 cells: all lit, half lit, none lit. Bits of security, and losing them."""
+    out = []
+    for g, lit in enumerate((128, 64, 0)):
+        top = 170 + g * 170
+        out.append(f'<text x="150" y="{top + 62}" font-size="76" fill="#f4f4f5" font-family="JetBrains Mono, monospace">{lit}</text>')
+        out.append(f'<text x="150" y="{top + 96}" font-size="20" fill="#6b6b74" font-family="JetBrains Mono, monospace">bits</text>')
+        for k in range(128):
+            x, y = 380 + (k % 64) * 17, top + (k // 64) * 46
+            on = k < lit
+            out.append(f'<rect x="{x}" y="{y}" width="12" height="36" rx="2" fill="{"#e5a33a" if on else "none"}" '
+                       f'stroke="{"#e5a33a" if on else "#4a4a52"}" stroke-width="1.5" opacity="{".95" if on else ".8"}"/>')
+    return "", f'<svg width="1600" height="800" viewBox="0 0 1600 800">{"".join(out)}</svg>'
+
+
+COVERS = {"": cover_digits, "digits": cover_digits, "faces": cover_faces, "badge": cover_badge, "bits": cover_bits}
+
+
+def hero_card(p):
+    """A 1600x800 picture for the top of a post. The front matter's `cover` names the drawing
+    (faces, badge, bits); a post that names none gets the page of digit groups."""
+    if p["cover"] not in COVERS:
+        sys.exit(f"build-blog: {p['slug']}: no cover called {p['cover']!r}; there are {', '.join(k for k in COVERS if k)}")
+    css, inner = COVERS[p["cover"]](p)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <link href="{FONTS}" rel="stylesheet">
 <style>
 html, body {{ margin: 0; width: 1600px; height: 800px; overflow: hidden; }}
 body {{ background: #0a0a0b; color: #f4f4f5; font-family: "JetBrains Mono", monospace; position: relative; -webkit-font-smoothing: antialiased; }}
 .glow {{ position: absolute; left: 50%; top: 50%; width: 1500px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(ellipse at center, rgba(229,163,58,0.18), rgba(229,163,58,0.05) 45%, transparent 70%); filter: blur(30px); }}
-.page {{ position: absolute; inset: 0; padding: 88px 120px; display: flex; flex-direction: column; justify-content: center; gap: 22px; font-size: 40px; letter-spacing: 0.14em; color: #e5a33a; }}
-.row {{ white-space: nowrap; opacity: .92; }}
-.row:nth-child(2n) {{ opacity: .55; }}
-.row:nth-child(3n) {{ opacity: .38; }}
-.seq {{ display: inline-block; width: 190px; font-size: 20px; letter-spacing: 0; color: #6b6b74; }}
+svg {{ position: absolute; inset: 0; }}
 .mark {{ position: absolute; right: 64px; bottom: 56px; display: flex; align-items: center; gap: 14px; font-family: "Inter Tight", sans-serif; font-weight: 600; font-size: 26px; color: #f4f4f5; }}
 .mark img {{ width: 34px; height: 34px; }}
-.fade {{ position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,11,0.85), rgba(10,10,11,0) 30%, rgba(10,10,11,0) 70%, rgba(10,10,11,0.85)); }}
+{css}
 </style></head><body>
 <div class="glow"></div>
-<div class="page">{lines}</div>
-<div class="fade"></div>
+{inner}
 <div class="mark"><img src="../assets/mark.svg" alt="">Cahoots</div>
 </body></html>
 """

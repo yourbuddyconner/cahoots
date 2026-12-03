@@ -13,6 +13,7 @@ learn:
 - What it means to let a program act on your behalf
 - Why those decisions led me to build a badge
 - What ownership asks of the hardware, and of the people building it
+cover: faces
 description: What would it take for your digital footprint to be truly yours? For me, that question starts with the people I trust and leads all the way down to the hardware.
 ---
 
