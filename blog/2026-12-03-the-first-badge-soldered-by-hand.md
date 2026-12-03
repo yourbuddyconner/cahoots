@@ -1,59 +1,103 @@
 ---
-title: The first badge, soldered by hand
+title: The First Badge
 date: 2026-12-03
 author: Conner Swann
 role: Building Cahoots
-tags: Building in public, Hardware
-about: A badge built from three bought modules on a perfboard now pairs with a phone by tap. Building it by hand showed which steps are too hard to ask of anyone else, and a review caught faults in two board designs before either was paid for.
-audience: People who want to build a badge, and anyone who has ordered a circuit board and regretted it.
+tags: Dev log, Hardware, iOS
+about: Since the October post, I've built a perfboard badge for IIW, paired it with the iPhone app, and revised two board designs. Here's what worked, what went wrong, and what still needs checking.
+audience: People following the build, and anyone who wants to make a badge.
 learn:
-- What is on the hand-built badge and what it does today
-- Why the secure element loses its power while a phone taps
-- Which faults a review found in the first board before it was ordered
-- Why there is now a board made only of holes
-- What gets ordered next
-description: A badge built from three bought modules on a perfboard now pairs with a phone by tap. Building it by hand showed which steps are too hard to ask of anyone else.
+- What I took to IIW and what people said
+- What the iPhone app does today
+- Why pairing by tap needed a transistor
+- What is holding up the board orders
+- What I'm building next
+description: I built a badge to take to IIW. Getting it to pair with my phone took wiring fixes, a transistor, and a change to when the app asks for Face ID.
 ---
 
-The last post ended with a promise to write about the board, the constraints and the mistakes. This is the first of those. There is a badge on my desk that I soldered together, and it pairs with my phone when I tap them together.
+Since the [October post](/blog/privacy-hardware-needs-a-renaissance/), I've built a badge on perfboard and taken it to the Internet Identity Workshop (IIW). I wanted something I could put in people's hands. There's an iPhone app now, too, and I've paired the two by tap.
 
 <figure>
-<img src="/blog/img/perfboard-front.jpg" alt="A green perfboard with a small e-paper screen on four standoffs. The screen reads: paired with Mini Me, hold the phone again." width="1200" height="1600" class="narrow">
-<figcaption>The badge after my phone, which is named Mini Me, paired with it by tap.</figcaption>
+<img src="/blog/img/perfboard-front.jpg" alt="A green perfboard badge with an e-paper screen on four standoffs. The screen reads: paired with Mini Me, hold the phone again." width="1200" height="1600" class="narrow">
+<figcaption>The badge paired with my phone, Mini Me.</figcaption>
 </figure>
 
-## What is on it
+I got good feedback at IIW, especially about timing: this is a good time to be building it. In the conversations I had, people were interested in post-quantum security, but few treated it as urgent. I've written about the recent [NSA advisory](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and Anthropic news in [a separate post](/blog/what-the-nsa-and-anthropic-announcements-mean/).
 
-The badge is three modules you can buy, on a perfboard. A Raspberry Pi Pico 2 runs the firmware. A Waveshare 1.54" e-paper module is the screen. A MikroE Click board holds the secure element, an NXP SE051, with its NFC antenna. Around them are two buttons, two resistors and one transistor.
+## The iPhone app
+
+I uploaded Cahoots to TestFlight at the end of October. Two phones can make a circle through the relay, or use codes on their screens with no network. Each circle has a group chat, and any member can reset the chat keys for everyone. Channels let the owner publish to people outside the circle. I've run circle creation, chat and channels between two real phones.
+
+The app keeps the phone's signing key for each circle in the Secure Enclave, behind Face ID. It can also pair with a badge and use the circles the badge holds. Getting that tap to work took some hardware changes and a few tries at the app flow.
+
+I also added something for browser demos: plug a badge into USB and it can join a circle hosted by the browser tab. There's nothing to install. I'm using Chrome for this because the connection uses Web Serial.
+
+## Soldering the badge
+
+The perfboard build uses three modules:
+
+- A Raspberry Pi Pico 2 runs the firmware.
+- A Waveshare 1.54" e-paper module is the screen.
+- A MikroE Click board holds the NXP SE051 secure element and its NFC antenna.
+
+I added two buttons, a transistor and a few resistors.
 
 <figure>
-<img src="/blog/img/perfboard-open.jpg" alt="The perfboard with the screen lifted away, showing a Raspberry Pi Pico 2 soldered along the top and two push buttons below it." width="1200" height="1600" class="narrow">
-<figcaption>Under the screen: the Pico 2 and the two buttons.</figcaption>
+<img src="/blog/img/perfboard-open.jpg" alt="The badge with its screen lifted away, showing a Raspberry Pi Pico 2 along the top and two push buttons below it." width="1200" height="1600" class="narrow">
+<figcaption>The Pico 2 and buttons sit under the screen.</figcaption>
 </figure>
 
-It does what the firmware does on the bench. It joins a circle with a laptop or a browser standing in for the other badges, and it keeps the circle in the chip. A phone pairs with it by tap, and after that one tap brings the phone every key its chats are waiting for.
+It didn't work when I finished soldering. With a meter and a pin test I added to the firmware, I found four faults:
 
-## The mistakes so far
-
-I wired it wrong the first time. The firmware now has a pin test that says which pin follows which, because I needed one to find the fault.
-
-The tap did not work at first either. The secure element answers a phone only when the phone's field is what starts it. If the badge is already powering the chip, the phone gets nothing. The fix is the transistor: the badge cuts the chip's power for two minutes when you open the window for a tap.
+- I'd tied one Pico pin to the Click board's ground.
+- The Click board's own ground wasn't connected.
+- I'd crossed the two I2C wires.
+- The solder joint on the Click board's 3.3 V pin was cold.
 
 <figure>
-<img src="/blog/img/perfboard-back.jpg" alt="The back of the perfboard: the Click board with its square antenna, two small switches, and a bundle of jumper wires." width="1200" height="1600" class="narrow">
-<figcaption>The back: the Click board and its antenna, and more wire than I would ask anyone else to solder.</figcaption>
+<img src="/blog/img/perfboard-back.jpg" alt="The back of the perfboard, with the Click board's square antenna, two small switches and jumper wires." width="1200" height="1600" class="narrow">
+<figcaption>The Click board and its antenna sit on the back of the badge.</figcaption>
 </figure>
 
-The first board I drew, V1, has never been ordered. A review against the parts' datasheets found faults that the automatic checks pass. The screen's connector faced away from the screen. The USB socket sat inside the board's edge with the case's opening in the opposite wall. Each would have meant ordering the board again, which takes about three weeks.
+## Getting the tap to work
 
-## A board made of holes
+Pairing uses NFC, with button presses on the badge to approve it. The first problem was getting the chip to answer the phone at all.
 
-The perfboard took a lot of wire. I do not want the next person to do that, so there is now a second board. It carries the same three modules and has nothing on it but holes and labels. The factory makes the bare board, and you solder the parts on with an iron. Five of them cost about $73 delivered.
+The SE051 chooses its interface when it powers up. When the badge supplies power, the chip uses the wired connection and stays there until power is removed. I counted 308 restarts with a phone on the antenna. It never answered the phone.
 
-That board got the same review before I paid for it, and the review found that the two halves of the magnetic connector, the part that lets badges stack, would not have touched. I had copied a height from V1 without checking it against the maker's drawing.
+That's why there's a transistor. The badge cuts power to the chip so the phone's NFC field can power it instead. Pressing the left button opens a two-minute window for a tap.
 
-The chip I want in the finished badge is the Baochip-1x. Its first evaluation board arrived in November, and the firmware has run a ceremony on it.
+There was also a switch on the Click board holding the chip's enable pin high. The firmware couldn't control that pin until I moved the switch.
 
-## What comes next
+Then the first real tap failed because Face ID appeared in the middle of it. I moved Face ID ahead of the NFC session. On November 1, a real phone paired with the bench badge by tap.
 
-The board of holes gets ordered first. Two of them stacked will tell me whether badges that snap together by magnet feel the way I hope. V1 gets its faults fixed and one more review, and then it gets ordered too. The next post will say what arrived and what was wrong with it.
+After pairing, the app asked for another tap for each set of chat keys it needed. I've changed that to one tap for all the waiting keys. The updated flow has run against the real chip from a laptop using the app's pairing code; the new Card screen still needs a test on a phone.
+
+## Where the boards stand
+
+### The kit board
+
+I don't want to ask someone else to repeat all that perfboard wiring. I've drawn a board for the same three modules, with through-hole parts you can solder by hand. The December 1 quote was about $73 delivered for five bare boards. The modules and other parts are extra.
+
+A review caught a mistake in the magnetic connector height: the two halves wouldn't have touched. I'd copied a height from the other board without checking the maker's drawing. Before ordering, I still need to lay the real modules on a full-size printout and check the fit.
+
+### V1
+
+V1 has the small parts mounted directly on the board. I haven't ordered it either. A datasheet review found the screen connector facing away from the screen, and the USB socket on the opposite side from its opening in the case.
+
+I've fixed those in the files. The fixes still need checking with a real panel and a printed case before I pay for boards. I still need to measure whether the coin cell can run a ceremony and tune the antenna.
+
+### Dabao
+
+The first Dabao board arrived on November 16. It uses the Baochip-1x, which I want for the later badge. The firmware completed a three-badge ceremony in about 20 seconds, with a laptop standing in for the other two badges. It kept the circle through a restart.
+
+I haven't wired its screen or buttons yet, and there's no link to a second board. It's running in developer mode, so anyone holding it can load code that reads what it stores.
+
+## Next
+
+- Test the new Card screen's tap on a phone.
+- Check the kit board against the parts, order it, and build two to try stacking them on magnets.
+- Check V1 with a real panel and printed case, fix anything that doesn't fit, and review it again before ordering.
+- Wire a screen and buttons to the Dabao.
+
+The code and board files are on [GitHub](https://github.com/yourbuddyconner/cahoots).
