@@ -62,9 +62,15 @@ for ref in ("SW1", "SW4"):
     x, y = D.PARTS[ref]["at"]; rot = D.PARTS[ref]["rot"] % 180
     w, h = (sw_w, sw_h) if rot == 0 else (sw_h, sw_w)
     tray = tray.cut(cq.Workplane("XY").workplane(offset=z_floor_bottom - 1).center(x, y).rect(w, h).extrude(C["floor"] + 2))
-# a notch in the right wall for the Pico's USB socket
-ux, uy, uw, uh = C["usb"]
-tray = tray.cut(cq.Workplane("XY").workplane(offset=z_board_bottom - uh).center(ux + C["gap"] + C["wall"] / 2, uy).rect(C["wall"] + C["gap"] + 2, uw).extrude(uh + 0.5))
+# A notch for the Pico's USB socket, in the wall at the edge the socket overhangs (the sign of ux). It runs
+# from below the socket up past the board's top face, because a plug's body is about 7 mm thick around a
+# socket whose middle is 2.3 mm under the board. The Pico's own board ends on the carrier's edge there, so
+# the ledge under that edge is cut away for the Pico's width.
+ux, uy, uw, uh = C["usb"]; usx = 1 if ux > 0 else -1
+usb_top = 0.8
+tray = tray.cut(cq.Workplane("XY").workplane(offset=z_board_bottom - uh).center(ux + usx * (C["gap"] + C["wall"] / 2), uy).rect(C["wall"] + C["gap"] + 2, uw).extrude(uh + C["board_t"] + usb_top))
+pico_w, pico_t = C["pico"]
+tray = tray.cut(cq.Workplane("XY").workplane(offset=z_board_bottom - pico_t - 0.4).center(ux - usx * (ledge + 0.4) / 2, uy).rect(ledge + 0.4, pico_w + 1.0).extrude(pico_t + 0.4 + 0.01))
 # four windows in the wall for the lid's snaps: through the wall, 1.6 above the board, two per long side
 snap_z0 = C["snap_z"]
 for sx in (-1, 1):
@@ -99,6 +105,8 @@ for (x, y) in D.MAGNETS:
 for x in D.PORTS.values():
     lid = lid.cut(cq.Workplane("XY").workplane(offset=-0.2).center(x, -LH / 2 + C["skirt_t"] / 2).rect(C["port_w"], C["skirt_t"] + 1).extrude(C["port_h"] + 0.2))
     lid = lid.cut(cq.Workplane("XY").workplane(offset=z_wall_top - 1).center(x, D.PORT_Y).rect(C["port_w"], 7.0).extrude(C["lid_t"] + 2))
+# the USB notch continues through the skirt
+lid = lid.cut(cq.Workplane("XY").workplane(offset=z_skirt_bottom - 1).center(usx * (LW / 2 - C["skirt_t"] / 2), uy).rect(C["skirt_t"] + 1.5, uw).extrude(usb_top - z_skirt_bottom + 1))
 # the window the pin half's body rises into, its face just under the lid's top and its pins above it
 lid = lid.cut(cq.Workplane("XY").workplane(offset=z_wall_top - 1).center(*pogo_c).rect(pw_, ph_).extrude(C["lid_t"] + 2))
 # the snaps: bumps on the skirt's inner face that drop into the tray's windows
@@ -118,6 +126,13 @@ for sx in (-1, 1):
 for (x, y) in [(-24.5, 30), (24.5, 30), (-24.5, -30), (24.5, -30)]:
     lid = lid.union(cq.Workplane("XY").workplane(offset=0).center(x, y).rect(3.0, 6.0).extrude(z_wall_top))
 
+# ---------- a cap for each button ----------
+# The switch is 1.5 mm tall and the lid's top is higher: a cap stands on the switch and comes up through
+# the lid's hole, 0.6 mm proud, with a flange under the plate so it cannot fall out. Print two.
+cap_z0 = C["button_t"] + 0.1
+cap = (cq.Workplane("XY").workplane(offset=cap_z0).circle(C["button_hole"] / 2 - 0.2).extrude(z_lid_top + 0.6 - cap_z0)
+       .union(cq.Workplane("XY").workplane(offset=cap_z0).circle(C["button_hole"] / 2 + 0.8).extrude(z_wall_top - 0.15 - cap_z0)))
+
 def export(shape, name, rgb, alpha):
     cq.exporters.export(shape, os.path.join(OUT, name + ".step"))
     cq.exporters.export(shape, os.path.join(OUT, name + ".stl"), tolerance=0.02, angularTolerance=0.1)
@@ -131,6 +146,7 @@ def export(shape, name, rgb, alpha):
 
 export(tray, "tray", "0.88 0.92 0.97", 0.72)
 export(lid, "lid", "0.88 0.92 0.97", 0.72)
+export(cap, "button_cap", "0.88 0.92 0.97", 0.72)
 print(f"tray {TW:.1f} x {TH:.1f} x {z_wall_top - z_floor_bottom:.1f} mm, lid {LW:.1f} x {LH:.1f}, badge {LW:.1f} x {LH:.1f} x {z_lid_top - z_floor_bottom:.1f} mm")
 print(f"pogo pins stand {D.POGO['tall'] + 1.4 - z_lid_top:.1f} mm above the lid; the pad half's face is flush with the floor at z {z_floor_bottom:.1f}")
 print(f"the panel's glass sits {z_lid_top - z_glass:.1f} mm below the lid's top, held by a frame {z_wall_top - z_frame:.2f} mm deep with a {lip} mm lip")

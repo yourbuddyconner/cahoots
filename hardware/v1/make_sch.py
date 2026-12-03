@@ -341,6 +341,15 @@ text("Pile links. J4: the magnetic pogo pin half, face up through the lid; pins 
 text("J2 and J3: JST-SH sockets, UP and DN. Pin 1 GND, pins 3 and 4 TX and RX, crossed between the two so a straight cable joins badges.", CX - 10.16, CY - 13.97, 1.3)
 for i, ref in enumerate(("J4", "J2", "J3")):
     labelled_block(ref, CX + i * 40.64, CY + 5.08, ref_at=(4, -9), val_at=(4, 9))
+# a pull-down on each link's RX, beside its socket: an open link reads low whatever the chip's own pull-down does
+for i, ref in enumerate(("R7", "R8")):
+    r = place(ref, CX + (i + 1) * 40.64 + 22.86, CY + 5.08, ref_at=(2, -1.5), val_at=(2, 1.5))
+    for num, (p, free) in r.items():
+        net = D.PARTS[ref]["pins"][num]
+        if net == "GND":
+            power("GND", p)
+        else:
+            stub(p, free, net)
 
 # Peripherals: the Qwiic socket on I2C0, and a 2x5 header of the Pico's spare GPIO.
 EX, EY = 190.5, 205.74
@@ -351,30 +360,36 @@ labelled_block("J6", EX + 40.64, EY + 5.08, ref_at=(4, -14), val_at=(4, 14))
 # The secure element: SE051 on I2C0 with its pull-ups, decoupling and enable, then the antenna
 # switch and the loop. The loop is copper on the board, drawn by make_pcb.py from design.ANTENNA.
 SX, SY = 25.4, 205.74
-text("Secure element: NXP SE051 on I2C0. ENA low is deep power-down; R5 holds it on. VOUT ties to VCC (SE_VCC), as the data sheet asks when ENA is used.", SX, SY - 13.97, 1.3)
-text("Antenna: C15 (27 pF) and C16 (not fitted, trim) across LA/LB at the chip, SW4 opens the LA line, ANT1 is the four-turn loop on the front.", SX, SY - 10.16, 1.3)
+text("Secure element: NXP SE051 on I2C0. Q2 switches its 3.3 V (SE_VIN): GP3 low powers it, high cuts it so a phone's field starts it. ENA rests low on R5. VOUT ties to VCC (SE_VCC).", SX, SY - 13.97, 1.3)
+text("Antenna: C15 (39 pF) and C16 (not fitted, trim) across LA/LB at the chip, SW4 opens the LA line, ANT1 is the three-turn loop on the front.", SX, SY - 10.16, 1.3)
 labelled_block("U2", SX + 20.32, SY + 12.7, ref_at=(-6, -22), val_at=(-6, 20))
-for i, (ref, top, bottom) in enumerate([("C13", "3V3", "GND"), ("C14", "SE_VCC", "GND"), ("C15", "LA", "LB"), ("C16", "LA", "LB")]):
+for i, (ref, top, bottom) in enumerate([("C13", "SE_VIN", "GND"), ("C14", "SE_VCC", "GND"), ("C15", "LA", "LB"), ("C16", "LA", "LB")]):
     c = place(ref, SX + 63.5 + i * 15.24, SY + 7.62, ref_at=(2, -1.5), val_at=(2, 1.5))
     a, b = c["1"][0], c["2"][0]
     route(a, (a[0], a[1] - G)); label(top, (a[0], a[1] - G), 270)
+    if top == "SE_VIN":
+        pwr_flag((a[0], a[1] - G))   # the rail comes through Q2, which the electrical check does not see as a source
     if bottom == "GND":
         power("GND", b)
     else:
         route(b, (b[0], b[1] + G)); label(bottom, (b[0], b[1] + G), 90)
-for i, (ref, top, bottom) in enumerate([("R3", "3V3", "I2C_SDA"), ("R4", "3V3", "I2C_SCL"), ("R5", "3V3", "SE_ENA")]):
+for i, ref in enumerate(("R3", "R4", "R5", "R6")):
     r = place(ref, SX + 63.5 + i * 15.24, SY + 25.4, ref_at=(2, -1.5), val_at=(2, 1.5))
-    a, b = r["1"][0], r["2"][0]
-    route(b, (b[0], b[1] - G)); label(top, (b[0], b[1] - G), 270)
-    route(a, (a[0], a[1] + G)); label(bottom, (a[0], a[1] + G), 90)
+    for num, (p, free) in r.items():
+        net = D.PARTS[ref]["pins"][num]
+        if net == "GND":
+            power("GND", p)
+        else:
+            stub(p, free, net)
+labelled_block("Q2", SX + 132.08, SY + 25.4, ref_at=(5, -2), val_at=(5, 1.5))
 sw4 = place("SW4", SX + 124.46, SY + 7.62, mirror="y", ref_at=(-3, -5), val_at=(-3, 5))
 route(sw4["1"][0], (sw4["1"][0][0] - G, sw4["1"][0][1])); label("LA", (sw4["1"][0][0] - G, sw4["1"][0][1]), 180)
 route(sw4["2"][0], (sw4["2"][0][0] + G, sw4["2"][0][1])); label("ANT", (sw4["2"][0][0] + G, sw4["2"][0][1]), 0)
 no_connect(sw4["3"][0])
 labelled_block("ANT1", SX + 149.86, SY + 7.62, ref_at=(3, -6), val_at=(3, 6))
 
-text("Cahoots badge V1: a board a Raspberry Pi Pico 2 solders onto. 54 x 86 mm, two layers. Labels with the same name are one net.", 25.4, 228.6, 1.5)
-text("design.py is the source; make_sch.py and make_pcb.py draw it; check.py confirms the schematic, the table and the board agree.", 25.4, 233, 1.5)
+text("Cahoots badge V1: a board a Raspberry Pi Pico 2 solders onto. 54 x 86 mm, two layers. Labels with the same name are one net.", 25.4, 262, 1.5)
+text("design.py is the source; make_sch.py and make_pcb.py draw it; check.py confirms the schematic, the table and the board agree.", 25.4, 266.4, 1.5)
 
 lib_block = "(lib_symbols\n" + "\n".join(dump(s, 1) for s in lib_symbols.values()) + "\n)"
 sheet = f'''(kicad_sch (version 20231120) (generator "cahoots_make_sch") (generator_version "2")

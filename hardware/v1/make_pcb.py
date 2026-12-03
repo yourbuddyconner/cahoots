@@ -70,6 +70,27 @@ def custom_footprint(name):
         m.m_Offset.z = -(c["board_t"] + c["below"] + c["floor"]) + D.POGO["tall"]   # face flush with the floor's outside
         fp.Models().push_back(m)
         return fp
+    elif name == "FPC_05FB_24P":
+        # XUNPU FPC-05FB-24PH20 (LCSC C2856831), 24 contacts on 0.5 mm, contacts on both faces of the flex.
+        # JLCPCB's own land pattern for the part, with the same origin, so the placement file needs no offset:
+        # pads 1 to 24 from +5.75 to -5.75 on the row at y -1.625, two hold-downs at (+-7.3, +1.625), the body
+        # from y -1.52 to +3.88, and the flex goes in at +3.88. KiCad's y points down.
+        for n in range(1, 25):
+            pad = pcbnew.PAD(fp); pad.SetNumber(str(n)); pad.SetShape(pcbnew.PAD_SHAPE_RECT); pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetSize(MM(0.3, 1.2)); pad.SetLayerSet(lset(pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste))
+            pad.SetPosition(MM(5.75 - (n - 1) * 0.5, -1.625)); fp.Add(pad)
+        for sx in (-1, 1):
+            pad = pcbnew.PAD(fp); pad.SetNumber("MP"); pad.SetShape(pcbnew.PAD_SHAPE_RECT); pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+            pad.SetSize(MM(2.0, 1.8)); pad.SetLayerSet(lset(pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste))
+            pad.SetPosition(MM(sx * 7.3, 1.625)); fp.Add(pad)
+        for layer, (x0, y0, x1, y1) in ((pcbnew.F_Fab, (-7.75, -1.52, 7.75, 3.88)), (pcbnew.F_CrtYd, (-8.8, -4.3, 8.8, 4.3))):   # the courtyard is even about the origin, so placing by its centre places by the origin
+            body = pcbnew.PCB_SHAPE(fp); body.SetShape(pcbnew.SHAPE_T_RECT); body.SetLayer(layer)
+            body.SetStart(MM(x0, y0)); body.SetEnd(MM(x1, y1)); body.SetWidth(pcbnew.FromMM(0.05 if layer == pcbnew.F_CrtYd else 0.1)); fp.Add(body)
+        for (ax, ay), (bx, by) in (((-7.75, 2.76), (-7.75, 3.88)), ((-7.75, 3.88), (7.75, 3.88)), ((7.75, 3.88), (7.75, 2.76)), ((6.3, -2.6), (6.3, -3.2))):   # the opening's edge, and a tick at pin 1
+            t = pcbnew.PCB_SHAPE(fp); t.SetShape(pcbnew.SHAPE_T_SEGMENT); t.SetLayer(pcbnew.F_SilkS)
+            t.SetStart(MM(ax, ay)); t.SetEnd(MM(bx, by)); t.SetWidth(pcbnew.FromMM(0.12)); fp.Add(t)
+        fp.SetAttributes(pcbnew.FP_SMD)
+        return fp
     elif name == "NFC_loop":
         # The loop's two ends are pads: 1 the outer end at the footprint origin, 2 the inner end; plated, so
         # the inner end reaches the chip on the back without a via of its own. The turns are copper lines of
@@ -131,9 +152,19 @@ for ref, p in D.PARTS.items():
         # the BS-07 footprint names a model the library does not ship; the Keystone 3034 is the same shape of holder
         fp.Models().clear()
         m = pcbnew.FP_3DMODEL(); m.m_Filename = "${KICAD10_3DMODEL_DIR}/Battery.3dshapes/BatteryHolder_Keystone_3034_1x20mm.step"
-        m.m_Offset.x = 12.4   # the BS-07 footprint's origin is its pin 1; its cell centre, and the Keystone model's origin, is 12.4 mm along
+        # The BS-07 footprint's origin is its pin 1, and the pick-and-place file gives a part's origin. JLCPCB's
+        # own origin for this holder is midway between its two pads, 10.4 mm from pin 1 (seen in its placement
+        # preview: with the origin at pin 1 the holder was drawn 10.4 mm off, with it at the cell's centre 2 mm
+        # off). Move the origin there and put the copper back where it was. The model's origin is the cell's
+        # centre, 2 mm further along.
+        pad1 = next(pd for pd in fp.Pads() if pd.GetNumber() == "1"); before = pad1.GetPosition()
+        fp.MoveAnchorPosition(VECTOR2I(pcbnew.FromMM(-10.4), 0))
+        shift = pad1.GetPosition() - before
+        fp.Move(VECTOR2I(-shift.x, -shift.y))
+        assert pad1.GetPosition() == before and abs(abs(pcbnew.ToMM(fp.GetPosition().x - before.x)) - 10.4) < 0.01
+        m.m_Offset.x = 2.0
         fp.Models().push_back(m)
-    if ref in ("J2", "J3", "J5", "J6", "C14"):
+    if ref in ("J2", "J3", "J5", "J6", "C14", "R7", "R8"):
         for pad in fp.Pads():
             pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)   # solid into the pour: the sockets at the edge and the decoupling capacitor, whose ground pads sit where the pour has room for one spoke
     if ref in ("SW2", "SW3"):
@@ -238,7 +269,8 @@ for a, b in [((pc[0]-pw/2, pc[1]+ph/2), (pc[0]+pw/2, pc[1]+ph/2)), ((pc[0]+pw/2,
              ((pc[0]+pw/2, pc[1]-ph/2), (pc[0]-pw/2, pc[1]-ph/2)), ((pc[0]-pw/2, pc[1]-ph/2), (pc[0]-pw/2, pc[1]+ph/2))]:
     seg(a, b, pcbnew.F_SilkS)
 fx, fw = D.PANEL["flex_x"], D.PANEL["flex_w"]
-seg((fx - fw/2, pc[1]-ph/2), (fx - fw/2, pc[1]-ph/2 - 8), pcbnew.F_SilkS); seg((fx + fw/2, pc[1]-ph/2), (fx + fw/2, pc[1]-ph/2 - 8), pcbnew.F_SilkS)
+fl = D.FLEX_LEN - D.FLEX_IN - 0.6   # the flex's edges, down to just short of the connector's opening
+seg((fx - fw/2, pc[1]-ph/2), (fx - fw/2, pc[1]-ph/2 - fl), pcbnew.F_SilkS); seg((fx + fw/2, pc[1]-ph/2), (fx + fw/2, pc[1]-ph/2 - fl), pcbnew.F_SilkS)
 # The Cahoots mark, site/assets/mark.svg: three rings and a dot, scaled to an outer radius r.
 def logo(x, y, r, layer):
     k = r / 22.0
@@ -256,8 +288,11 @@ silk("V1", 9.5, -30.5, pcbnew.F_SilkS, 1.2)
 silk("A", -14, -29, pcbnew.F_SilkS); silk("B", 14, -29, pcbnew.F_SilkS)
 silk("UP", D.PORTS["UP"], -33.5, pcbnew.F_SilkS, 1.4, True); silk("DN", D.PORTS["DN"], -33.5, pcbnew.F_SilkS, 1.4, True)
 # the back has room above the Pico for the mark at full size
-logo(0, 30, 8, pcbnew.B_SilkS)
-silk("cahoots", 0, 19.5, pcbnew.B_SilkS, 2.0, True)
+# On the back the mark sits in the clear field above the Pico, small enough to miss the chip's capacitors,
+# and the name sits below the Pico beside the cell. Neither is under the Pico or on its pads (they were
+# until 2026-11-30: the name ran along the Pico's upper pad row and the rings crossed C13 and C14).
+logo(-3.5, 29.5, 5.5, pcbnew.B_SilkS)
+silk("cahoots", -8.5, -27.0, pcbnew.B_SilkS, 2.0, True)
 
 # ---- ground pours on both layers ----
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
@@ -286,8 +321,8 @@ for ref, nums in getattr(D, "STUBS", {}).items():
             end = VECTOR2I(pos.x + dx * L, pos.y + dy * L)
             t = pcbnew.PCB_TRACK(board); t.SetStart(pos); t.SetEnd(end); t.SetLayer(layer_of(pad)); t.SetWidth(pcbnew.FromMM(D.STUB_W)); t.SetNet(pad.GetNet()); t.SetLocked(True); board.Add(t)
 
-# ---- the loop's keep-outs: no pour under or beside the turns on either layer, and on the front no pour
-# inside the loop at all, so the only copper plate inside it is the Pico's own. Fills only: the Pico's
+# ---- the loop's keep-outs: no pour under or beside the turns on either layer, and no pour inside the
+# loop at all, so the only copper plates inside it are the Pico's own and the cell. Fills only: the Pico's
 # castellations sit in the side bands and need their vias, and the turns themselves leave no room for one ----
 _a = D.ANTENNA; _k = _a["keepout"]; _in = _a["turns"] * (_a["width"] + _a["gap"]) + _k
 _ox0, _oy0, _ox1, _oy1 = _a["x0"] - _k, _a["y0"] - _k, _a["x1"] + _k, _a["y1"] + _k
@@ -300,9 +335,16 @@ def rule_area(rect, layers, fills=True, vias=False, tracks=False):
     for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]:
         o.Append(P(x, y))
     board.Add(k)
+# each fiducial's mask opening is 2 mm across with bare board around the dot: no tracks, vias or pour in it
+for _ref, _p in D.PARTS.items():
+    if _ref.startswith("FID"):
+        _x, _y = _p["at"]; _h = 1.35
+        rule_area((_x - _h, _y + _h, _x + _h, _y - _h), (pcbnew.F_Cu if _p["side"] == "front" else pcbnew.B_Cu,), fills=True, vias=True, tracks=True)
 for band in [(_ox0, _oy1, _ox1, _iy1), (_ox0, _iy0, _ox1, _oy0), (_ox0, _oy1, _ix0, _oy0), (_ix1, _oy1, _ox1, _oy0)]:
     rule_area(band, (pcbnew.F_Cu, pcbnew.B_Cu))
-rule_area((_ix0, _iy1, _ix1, _iy0), (pcbnew.F_Cu,))
+# Inside the loop there is no pour on either layer (the back had one until 2026-11-30, over 44% of the
+# loop's inside): a plate there carries the current that cancels a phone's field. Ground is tracks.
+rule_area((_ix0, _iy1, _ix1, _iy0), (pcbnew.F_Cu, pcbnew.B_Cu))
 # and the turns themselves, exactly: no tracks or vias on the front where the loop's copper is, so the
 # router (which does not see a footprint's copper lines) keeps out of it
 _t = _a["turns"] * (_a["width"] + _a["gap"]) - _a["gap"] + _a["width"]   # the band of turns, outer edge to inner edge

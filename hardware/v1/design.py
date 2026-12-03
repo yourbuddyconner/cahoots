@@ -5,7 +5,7 @@ A 54 x 86 mm two-layer board that a Raspberry Pi Pico 2 solders onto. On the fro
 magnetic pogo pair for the card above, two JST-SH pile sockets and a Qwiic socket at the
 bottom edge, and a three-turn NFC loop around the board's edge. On the back: the Pico 2, the coin cell,
 a power switch, the panel's boost circuit, a 10-pin expansion socket, the SE051 secure element
-with a switch that opens its antenna loop, and four magnet pockets.
+with a transistor in its supply and a switch that opens its antenna loop, and four magnet pockets.
 
 Coordinates are millimetres from the board centre, x to the right, y up, as seen from the
 front. KiCad's y runs down; make_pcb.py flips it. Front parts are on F.Cu, back parts on B.Cu.
@@ -78,7 +78,8 @@ GPIO = {
     "UP_TX": "GP0", "UP_RX": "GP1",     # UART0, the badge above. A peer is present while its TX holds our RX high.
     "DN_TX": "GP4", "DN_RX": "GP5",     # UART1, the badge below. Same rule: the RX pins carry pull-downs in firmware.
     "I2C_SDA": "GP8", "I2C_SCL": "GP9", # I2C0, the Qwiic socket J5 and the SE051.
-    "SE_ENA": "GP2",                    # SE051 ENA: low puts the chip in deep power-down; a 100k pull-up keeps it on until the firmware says otherwise.
+    "SE_ENA": "GP2",                    # SE051 ENA: low at rest, high only while the badge talks to the chip; a 100k pull-down holds it low.
+    "SE_PWR": "GP3",                    # the base of Q2, the PNP in the chip's 3.3 V: low powers the chip, high cuts it so a phone's field can start it.
 }
 # The expansion port J6, pin 1 to 10. Nothing else on the board uses these GPIO.
 HEADER = ["3V3", "GND", "GP6", "GP7", "GP10", "GP11", "GP12", "GP13", "GP22", "GP26"]
@@ -100,7 +101,11 @@ PARTS = {}
 def part(ref, symbol, footprint, value, lcsc, side, at, rot, pins):
     PARTS[ref] = dict(symbol=symbol, footprint=footprint, value=value, lcsc=lcsc, side=side, at=at, rot=rot, pins=pins)
 
-# ---- the Pico 2, on the back, crosswise, USB overhanging the right edge ----
+# ---- the Pico 2, on the back, crosswise ----
+# Its USB end (pins 1 and 40) is at the left edge seen from the front, the right edge seen from the back.
+# The socket stands 1.3 mm proud of the Pico's own edge, and at x -1.9 the Pico's edge is on the board's
+# edge, so the socket overhangs the board by that 1.3 mm and a plug's body clears the board. (At x 0.6,
+# until 2026-11-30, the socket's face was 1.2 mm inside the board's edge.)
 pico_nets = {str(n): v for n, v in PICO_PINS.items() if v in ("GND",)}
 pico_nets.update({"33": "GND"})
 for signal, gp in GPIO.items():
@@ -111,7 +116,7 @@ for gp in HEADER:
     if gp.startswith("GP"):
         pico_nets[str(pico_pin(gp))] = gp
 part("U1", "cahoots:Pico2", "Module:RaspberryPi_Pico_SMD", "Raspberry Pi Pico 2 (no headers, no W)",
-     "not fitted: solder by hand", "back", (0.6, 10.0), 90, pico_nets)
+     "not fitted: solder by hand", "back", (-1.9, 10.0), 90, pico_nets)
 
 # ---- the panel and its flex connector, on the front ----
 epd_nets = {
@@ -120,9 +125,19 @@ epd_nets = {
     "17": "GND", "18": "VDD", "20": "VSH1", "21": "VGH", "22": "VSL", "23": "VGL", "24": "VCOM",
     "MP": "GND",
 }
-part("J1", "Connector_Generic:Conn_01x24", "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal",
-     "FPC 24P 0.5mm bottom contact", "C2856805 XUNPU FPC-05F-24PH20 (verify contact side against the flex)",
-     "front", (-7.4, -12.0), 0, epd_nets)
+# The panel's flex leaves the middle of its bottom edge and is 14.3 mm long (drawing, page 6: 9.6 mm is
+# the gap beside the flex, 12.5 its width at the tip). The connector opens toward the panel, with its
+# opening FLEX_IN short of the flex's tip, so the flex lies flat on the board and goes straight in. Seen
+# from the front with the flex down, the flex's pin 1 is on the left, and so is pad 1 at this rotation.
+# The part has contacts on both faces of the flex, so the panel's contact side does not matter.
+# (Until 2026-11-30 a bottom-contact connector sat 7.4 mm to the left with its opening facing away.)
+FLEX_LEN, FLEX_IN = 14.3, 3.5
+J1_MOUTH = 3.88                       # the opening's edge, from the footprint's origin (JLCPCB's land pattern)
+PANEL_BOTTOM = 17.0 - 37.32 / 2
+J1_AT = (0.0, round(PANEL_BOTTOM - (FLEX_LEN - FLEX_IN) - J1_MOUTH, 2))
+part("J1", "Connector_Generic:Conn_01x24", "cahoots:FPC_05FB_24P",
+     "FPC 24P 0.5mm dual contact", "C2856831 XUNPU FPC-05FB-24PH20",
+     "front", J1_AT, 180, epd_nets)
 
 # ---- the boost circuit, GDEY0154D67 page 28, on the back under the panel ----
 part("L1", "Device:L", "Inductor_SMD:L_Changjiang_FNR4030S", "47uH 500mA", "C167888 FNR4030S470MT", "back", (-21.0, -6.0), 0, {"1": "3V3", "2": "SW"})
@@ -158,6 +173,12 @@ part("D4", "Device:D_Schottky", "Diode_SMD:D_SOD-123", "MBR0530", "C77336", "bac
 part("J2", "Connector_Generic:Conn_01x04", "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "UP port, JST-SH 4", "C160404 JST SM04B-SRSS-TB", "front", (PORTS["UP"], PORT_Y), 0, {"1": "GND", "3": "UP_TX", "4": "UP_RX", "MP": "GND"})
 part("J3", "Connector_Generic:Conn_01x04", "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "DN port, JST-SH 4", "C160404 JST SM04B-SRSS-TB", "front", (PORTS["DN"], PORT_Y), 0, {"1": "GND", "3": "DN_RX", "4": "DN_TX", "MP": "GND"})
 
+# A pull-down on each link's RX, so an open link reads low whatever the chip's own pull-down does: on early
+# RP2350 chips (erratum E9) a pin with the internal pull-down, once driven high, stays near 2.2 V when
+# released, and a badge that left would still read as present. 8.2k is the erratum's own figure.
+part("R7", "Device:R", "Resistor_SMD:R_0603_1608Metric", "8.2k", "C25981", "back", (13.0, -36.4), 0, {"1": "UP_RX", "2": "GND"})
+part("R8", "Device:R", "Resistor_SMD:R_0603_1608Metric", "8.2k", "C25981", "back", (-9.5, -35.0), 0, {"1": "DN_RX", "2": "GND"})
+
 # ---- the Qwiic / STEMMA QT socket: the maker world's I2C connector, so any Qwiic board plugs in ----
 part("J5", "Connector_Generic:Conn_01x04", "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", "Qwiic / STEMMA QT, JST-SH 4", "C160404 JST SM04B-SRSS-TB", "front", (PORTS["QW"], PORT_Y), 0, {"1": "GND", "2": "3V3", "3": "I2C_SDA", "4": "I2C_SCL", "MP": "GND"})
 
@@ -165,7 +186,7 @@ part("J5", "Connector_Generic:Conn_01x04", "Connector_JST:JST_SH_SM04B-SRSS-TB_1
 # the same low family as the three front sockets (about 3 mm tall), its cable out of the bottom end.
 # Was a 2x5 header until 2026-10-28; the pin order is unchanged.
 _j6 = {str(i + 1): net for i, net in enumerate(HEADER)}; _j6["MP"] = "GND"
-part("J6", "Connector_Generic:Conn_01x10", "Connector_JST:JST_SH_SM10B-SRSS-TB_1x10-1MP_P1.00mm_Horizontal", "expansion, JST-SH 10", "C160409 JST SM10B-SRSS-TB", "back", (PORTS["QW"], PORT_Y), 0, _j6)
+part("J6", "Connector_Generic:Conn_01x10", "Connector_JST:JST_SH_SM10B-SRSS-TB_1x10-1MP_P1.00mm_Horizontal", "expansion, JST-SH 10", "C160409 JST SM10B-SRSS-TB", "back", (PORTS["QW"], PORT_Y), 180, _j6)   # 180: on the back the flip mirrors the footprint, and at 0 the socket opened inward (until 2026-11-30)
 
 # ---- the magnetic pogo pair: the pin half on the board, the pad half loose in the tray floor ----
 # Pins 1 and 5 ground, 2 and 4 the UART, 3 spare. Face to face, pin k meets pin k and the magnets
@@ -180,28 +201,42 @@ part("P1", None, "cahoots:Pogo_MG005_tray", "DN, magnetic pads, in the tray floo
 # left unconnected here: tying it to ground would need a via in the pad, which wicks solder. VOUT is tied to VCC on
 # the board, as the data sheet asks when ENA is used, so SE_VCC is the chip's own switched rail. RST_N is the
 # ISO 7816 reset, tied high. The I2C pull-ups are 3.3k, as on the Click board; a Qwiic board adds its own.
+#
+# The chip's supply is switched (2026-11-29, from the bench of 2026-11-01). The chip picks its interface
+# when it powers up: powered by the badge it boots onto the wire and never takes the antenna, powered by
+# a phone's field it takes the antenna. So Q2, a PNP, sits between 3V3 and SE_VIN, its base on GP3 through
+# 1k, as the S8550 does on the bench (docs/diy-badge.md): GP3 low powers the chip, high cuts it for a tap.
+# Everything that could feed the chip while it is cut hangs off SE_VIN and not 3V3: VIN, its capacitor and
+# the two I2C pull-ups. ENA has a pull-down, not a pull-up, for the same reason and because it rests low.
+# A Qwiic board with pull-ups of its own to 3V3 would feed the chip through its data pins during a tap.
 part("U2", "cahoots:SE051", "Package_DFN_QFN:QFN-20-1EP_3x3mm_P0.4mm_EP1.65x1.65mm", "SE051C2", "C5202100 NXP SE051C2HQ1/Z01XDZ", "back", (11.5, 26.5), 0,
-     {"1": "LB", "9": "I2C_SDA", "10": "I2C_SCL", "11": "SE_ENA", "12": "3V3", "14": "SE_VCC", "15": "SE_VCC", "17": "LA", "18": "SE_VCC", "19": "GND"})
-part("C13", "Device:C", "Capacitor_SMD:C_0603_1608Metric", "100nF 50V", "C14663", "back", (7.0, 33.0), 0, {"1": "3V3", "2": "GND"})
+     {"1": "LB", "9": "I2C_SDA", "10": "I2C_SCL", "11": "SE_ENA", "12": "SE_VIN", "14": "SE_VCC", "15": "SE_VCC", "17": "LA", "18": "SE_VCC", "19": "GND"})
+part("C13", "Device:C", "Capacitor_SMD:C_0603_1608Metric", "100nF 50V", "C14663", "back", (7.0, 33.0), 0, {"1": "SE_VIN", "2": "GND"})
 part("C14", "Device:C", "Capacitor_SMD:C_0603_1608Metric", "100nF 50V", "C14663", "back", (7.0, 30.0), 0, {"1": "SE_VCC", "2": "GND"})
-part("R5", "Device:R", "Resistor_SMD:R_0603_1608Metric", "100k", "C25803", "back", (20.5, 32.0), 0, {"1": "SE_ENA", "2": "3V3"})
-part("R3", "Device:R", "Resistor_SMD:R_0603_1608Metric", "3.3k", "C22978", "back", (-14.0, 25.0), 0, {"1": "I2C_SDA", "2": "3V3"})
-part("R4", "Device:R", "Resistor_SMD:R_0603_1608Metric", "3.3k", "C22978", "back", (-14.0, 28.0), 0, {"1": "I2C_SCL", "2": "3V3"})
+part("R5", "Device:R", "Resistor_SMD:R_0603_1608Metric", "100k", "C25803", "back", (20.5, 32.0), 0, {"1": "SE_ENA", "2": "GND"})
+part("R3", "Device:R", "Resistor_SMD:R_0603_1608Metric", "3.3k", "C22978", "back", (-14.0, 25.0), 0, {"1": "I2C_SDA", "2": "SE_VIN"})
+part("R4", "Device:R", "Resistor_SMD:R_0603_1608Metric", "3.3k", "C22978", "back", (-14.0, 28.0), 0, {"1": "I2C_SCL", "2": "SE_VIN"})
+part("Q2", "Transistor_BJT:SS8550", "Package_TO_SOT_SMD:SOT-23", "SS8550", "C8542 (PNP, 1 B, 2 E, 3 C; the S8550 of the bench in SOT-23)", "back", (-20.0, 28.5), 0, {"1": "SE_BASE", "2": "3V3", "3": "SE_VIN"})
+part("R6", "Device:R", "Resistor_SMD:R_0603_1608Metric", "1k", "C21190", "back", (-20.0, 24.5), 0, {"1": "SE_PWR", "2": "SE_BASE"})
 # The antenna: tuning across LA/LB at the chip, then the switch in the LA line, then the loop. With the
 # switch open the loop is not a closed conductor and the chip sees only C15.
 part("C15", "Device:C", "Capacitor_SMD:C_0603_1608Metric", "39pF C0G", "C107049 CC0603JRNPO9BN390, 39 pF", "back", (11.5, 33.0), 0, {"1": "LA", "2": "LB"})
 part("C16", "Device:C", "Capacitor_SMD:C_0603_1608Metric", "27pF C0G", "C107045 not fitted: antenna trim", "back", (15.5, 33.0), 0, {"1": "LA", "2": "LB"})
-part("SW4", "Switch:SW_SPDT", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", "antenna", "C431540 MSK-12C02", "back", (21.0, 25.5), 0, {"1": "LA", "2": "ANT"})
+part("SW4", "Switch:SW_SPDT", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", "antenna", "C431540 MSK-12C02", "back", (21.0, 26.5), 0, {"1": "LA", "2": "ANT"})
 _ap = antenna_path()
 part("ANT1", "Device:Antenna_Loop", "cahoots:NFC_loop", "NFC loop, 3 turns", "board copper", "front", _ap[0], 0, {"1": "ANT", "2": "LB"})
+
+# ---- fiducials for the assembler's camera: two a side, far apart, clear of parts ----
+for ref, side, at in (("FID1", "front", (-21.0, -17.0)), ("FID2", "front", (20.0, 30.0)), ("FID3", "back", (-22.5, -21.5)), ("FID4", "back", (4.5, 23.6))):
+    part(ref, None, "Fiducial:Fiducial_1mm_Mask2mm", "fiducial", "board copper", side, at, 0, {})
 
 # ---- magnet pockets: holes, no copper ----
 for i, (x, y) in enumerate(MAGNETS):
     part(f"M{i+1}", None, "cahoots:Magnet_NPTH_D5.1mm", "5x2 mm disc", "mechanical", "front", (x, y), 0, {})
 
 # Panel outline on the front, for the silkscreen and the courtyard: 31.8 wide, 37.32 tall,
-# flex leaving the bottom edge 8.5 mm from the panel's left edge (drawing page 6).
-PANEL = dict(center=(0.0, 17.0), w=31.8, h=37.32, flex_x=-15.9 + 8.5, flex_w=9.6)
+# flex leaving the middle of the bottom edge (drawing page 6).
+PANEL = dict(center=(0.0, 17.0), w=31.8, h=37.32, flex_x=-15.9 + 9.6 + 12.5 / 2, flex_w=13.9, flex_len=FLEX_LEN)   # the flex is 13.9 wide at the panel, 12.5 at its tip
 
 def nets():
     out = {}
@@ -219,22 +254,16 @@ if __name__ == "__main__":
     assert PARTS["J5"]["pins"] == {"1": "GND", "2": "3V3", "3": "I2C_SDA", "4": "I2C_SCL", "MP": "GND"}
     assert [PARTS["J6"]["pins"][str(i)] for i in range(1, 11)] == HEADER and PARTS["J6"]["pins"]["MP"] == "GND"
     assert "3" not in PARTS["J4"]["pins"], "pogo pin 3 stays spare"
+    assert not [r for r in ("U2", "C13", "R3", "R4", "R5") if "3V3" in PARTS[r]["pins"].values()], "nothing at the chip is on 3V3 directly: it would feed the chip while Q2 cuts its power"
     L = antenna_inductance_uH() * 1e-6
     f = lambda c: 1e-6 / (6.2832 * (L * c) ** 0.5)
     print(f"antenna: {ANTENNA['turns']} turns, about {L*1e6:.2f} uH in free space; 56 pF alone resonates at {f(56e-12):.1f} MHz, with C15 (39 pF) at {f(95e-12):.1f} MHz, with C16 (27 pF) too at {f(122e-12):.1f} MHz")
     print(len(PARTS), "parts,", len(nets()), "nets")
 
-# Routes drawn by hand before the autorouter runs, for the nets it keeps leaving out: the three
-# panel signals from the Pico's bottom row to the flex connector, and the down-link RX to its
-# spring contact. Each step is a pad, a via (layer change), or a point on a layer; consecutive
+# Routes drawn by hand before the autorouter runs, for the nets it keeps leaving out. (The three panel
+# signals were drawn here while the flex connector sat at the left; they are the router's now.) Each step is a pad, a via (layer change), or a point on a layer; consecutive
 # points on the same layer are joined by a track. Coordinates as everywhere else in this file.
 MANUAL = {
-    # From the Pico's bottom row: drop on the back to a level of its own, run left past the
-    # connector to a via, climb on the front to a second level, run right to above the pad, drop
-    # in. Levels and via positions chosen so no two of the three cross on either layer.
-    "EPD_CS":   [("pad", "U1", "22"), ("pt", "B", None, -4.5), ("via", -13.0, -4.5), ("pt", "F", -13.0, -7.8), ("pt", "F", ("J1", "12"), -7.8), ("pad", "J1", "12")],
-    "EPD_SCK":  [("pad", "U1", "24"), ("pt", "B", None, -3.5), ("via", -12.0, -3.5), ("pt", "F", -12.0, -7.3), ("pt", "F", ("J1", "13"), -7.3), ("pad", "J1", "13")],
-    "EPD_MOSI": [("pad", "U1", "25"), ("pt", "B", None, -2.5), ("via", -11.0, -2.5), ("pt", "F", -11.0, -6.8), ("pt", "F", ("J1", "14"), -6.8), ("pad", "J1", "14")],
 }
 # The pile sockets sit outside the NFC loop, at the bottom edge, and their pads are on the front: each
 # signal gets a via of its own below its pad, beside the socket's mounting pads, so the router only
@@ -264,7 +293,7 @@ STUB_W, STUB_LEN0, STUB_STEP = 0.127, 0.8, 0.5
 # Heights are from the board's top face (z = 0). The board is 1.6 thick. Everything the case must
 # clear: on the front the panel (1.0, taped to the board, so the board comes out of the case as one
 # unit with its screen; decided 2026-10-28, it was glued into the lid before), the flex connector
-# (2.0), the switches (about 5.0 with their stems, which reach up into holes in the lid); on the
+# (2.0), the switches (1.5 tall, with printed caps that reach up through holes in the lid); on the
 # back the Pico 2 (about 4.0 with its USB socket) and the coin cell in its holder (5.4).
 CASE = dict(
     board_t=1.6, gap=0.3,             # clearance around the board's edge
@@ -276,7 +305,9 @@ CASE = dict(
     snap=0.45, snap_w=8.0,            # bump height and width; four of them, two per long side
     button_hole=7.0, port_w=8.0, port_h=4.6,   # cable openings in the end wall over each socket, and lid windows over the socket bodies
     pogo_win=(20.6, 4.7),             # lid window the pin half's body rises into, and the floor window the pad half sits in
-    usb=(27.0, 10.0, 12.0, 6.5),      # x of the edge, y centre, width, height of the USB notch in the tray wall
+    usb=(-27.0, 10.0, 12.0, 6.5),     # x of the edge the socket overhangs, y centre, width, height of the USB notch in the tray wall and the lid's skirt
+    pico=(21.0, 1.3),                 # the Pico's width, and how far below the board its own board reaches: the ledge is cut away under its end
+    button_t=1.5,                     # the switch's height (TS-1187A-B-A-B); a printed cap carries the press up through the lid
     magnet_d=5.2, magnet_t=2.2,       # pockets in the lid top and the tray floor at MAGNETS
     corner_r=3.0,
     panel_tape=0.15, panel_lip=1.5,   # the panel sits on the board on thin tape; the lid's window leaves a lip this wide over its edge
