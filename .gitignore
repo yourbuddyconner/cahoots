@@ -31,3 +31,6 @@ out/
 /ios/Signing.xcconfig
 /target/ios
 .claude/settings.local.json
+
+# KiCad: per-user window state
+*.kicad_prl

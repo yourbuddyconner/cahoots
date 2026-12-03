@@ -1,0 +1,3 @@
+#VRML V2.0 utf8
+Transform { translation 1.2795 -0.8858 0.6890 children [ Shape { appearance Appearance { material Material { diffuseColor 0.12 0.12 0.12 specularColor 0.4 0.4 0.4 shininess 0.4 } } geometry Box { size 2.3622 2.3622 1.3780 } } ] }
+Transform { translation 1.2795 -0.8858 2.3622 children [ Shape { appearance Appearance { material Material { diffuseColor 0.20 0.20 0.22 specularColor 0.4 0.4 0.4 shininess 0.4 } } geometry Box { size 1.3386 1.3386 1.9685 } } ] }

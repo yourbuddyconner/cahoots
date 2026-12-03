@@ -1,0 +1,23 @@
+Designator,Quantity,Part,What to buy
+D1,1,1N5817,1N5817 Schottky
+DS1,1,Waveshare 1.54inch e-Paper Module,"Waveshare 1.54inch e-Paper Module, 200x200, black and white (the module on its blue board, not the bare panel)"
+J1,1,display wires,"the 8-wire cable that comes with the display module, cut to about 35 mm"
+J2,1,UP: riser header,"1x5 pin header, 2.54 mm, the ordinary kind with 2.54 mm of plastic"
+J3,1,DN: riser headers,"two 1x2 pin headers, 2.54 mm, cut from an ordinary strip"
+J4,1,UP: magnetic pogo pins,"Adafruit 5413, magnetic pogo connector pair, 5 pins: the half with the pins"
+J8,1,battery,"JST S2B-PH-K-S (2-pin PH, side entry)"
+J9,1,DN: magnetic pogo pads,the other half of the Adafruit 5413 pair: the half with the pads
+Q1,1,S8550,"S8550 PNP, TO-92 (legs E B C)"
+R1,1,1k,1 kOhm 1/4 W
+R2,1,100k,100 kOhm 1/4 W
+"R3,R4",2,8.2k,8.2 kOhm 1/4 W
+SW1,1,power,"C&K OS102011MA1QN1 (slide switch, right angle)"
+SW2,1,A: next,"6 x 6 mm tactile switch, 8.5 mm tall"
+SW3,1,B: confirm,"6 x 6 mm tactile switch, 8.5 mm tall"
+U1,1,Raspberry Pi Pico 2 with headers,Raspberry Pi Pico 2 with headers (or a Pico 2 and two 1x20 pin headers)
+U2,1,MikroE SE051 Plug&Trust Click,MikroE MIKROE-5392. Set its ENA SEL switch to EN and leave ANTENNA on.
+,4,"M2.5 x 6 mm standoff, threaded through (female-female)",the display module stands on these
+,4,"M2.5 x 4 mm screw, pan head",from the back of the board into the standoffs; two of them end up under the Pico and the Click board
+,4,"M2.5 x 4 mm screw, low head (1.3 mm or less)",through the display module into the standoffs; an ordinary pan head stands proud of the lid
+,1,"battery with a JST PH 2-pin plug, 1.8 to 5.5 V","a flat 3.7 V LiPo no more than 4 mm thick and 35 x 20 mm lies on the back above the Click board, over two screw heads; or two or three AAA cells in a holder outside"
+,2,"spacer, 0.86 mm thick, about 20 x 2.5 mm","one under each riser while it is soldered, and left there: printed with the case, or cut from card"
