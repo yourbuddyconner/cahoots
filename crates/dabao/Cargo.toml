@@ -1,0 +1,47 @@
+[package]
+name = "cahoots-dabao"
+description = "Cahoots badge firmware for the Baochip-1x on a Dabao board: a Xous app with the Waveshare 1.54\" e-paper and two buttons."
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[features]
+# The laptop may press the badge's buttons over USB (frame kind 29) and send the board back
+# to its bootloader. For the bench only: a badge built with this answers consent prompts
+# from a cable, so the boot line says BENCH BUILD and release firmware never sets it.
+bench = ["dep:susres"]
+
+[dependencies]
+cahoots-core = { path = "../core", default-features = false }
+cahoots-hal = { path = "../hal" }
+cahoots-badge = { path = "../badge", default-features = false }
+embedded-hal = "1.0.0"
+epd-waveshare = "0.6.0"
+
+# Xous. Every crate from xous-core is pinned to one revision, and the loader and kernel on
+# the board must be built from the same one (see the README).
+xous = "0.9.71"
+xous-names = { package = "xous-api-names", version = "0.9.72" }
+log-server = { package = "xous-api-log", version = "0.1.70" }
+susres = { package = "xous-api-susres", version = "0.9.69", optional = true }
+log = "0.4.14"
+utralib = { version = "0.1.27", default-features = false, features = ["bao1x"] }
+bao1x-api = { git = "https://github.com/betrusted-io/xous-core", rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b" }
+bao1x-hal = { git = "https://github.com/betrusted-io/xous-core", rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b", features = ["std", "board-dabao"] }
+bao1x-hal-service = { git = "https://github.com/betrusted-io/xous-core", rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b", features = ["board-dabao"] }
+usb-bao1x = { git = "https://github.com/betrusted-io/xous-core", rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b", features = ["bao1x", "board-dabao"] }
+keystore = { git = "https://github.com/betrusted-io/xous-core", rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b", features = ["board-dabao"] }
+
+[patch.crates-io.xous]
+git = "https://github.com/betrusted-io/xous-core"
+rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b"
+
+[patch.crates-io.getrandom]
+git = "https://github.com/betrusted-io/xous-core"
+rev = "31fbe2306db5bc2df737b12369e350f1a1eec58b"
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1
+lto = "fat"

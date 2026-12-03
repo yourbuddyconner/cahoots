@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="t">
+<title id="t">Wiring a Dabao for the badge</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a1a1aa"/></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5a33a"/></marker>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#6b6b74" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="960" height="500" rx="16" fill="#0e0e10"/>
+<text x="480" y="20" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#f4f4f5" text-anchor="middle">A Dabao on the bench: the Waveshare 1.54″ module and two buttons</text>
+<rect x="390" y="48" width="190" height="432" rx="6" fill="#151518" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<rect x="471.0" y="42" width="28" height="16" rx="3" fill="#6b6b74" stroke="none" stroke-width="1"/>
+<text x="463.0" y="470" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#f4f4f5" text-anchor="middle">Dabao</text>
+<text x="517.0" y="470" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#6b6b74" text-anchor="middle">Baochip-1x</text>
+<circle cx="398" cy="72" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="75.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">1</text>
+<text x="425" y="75.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="start">PC13</text>
+<line x1="423" y1="72" x2="455" y2="72" stroke="#6b6b74" stroke-width="1"/>
+<circle cx="572" cy="72" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="75.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">40</text>
+<text x="545" y="75.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">VBUS</text>
+<circle cx="398" cy="91" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="94.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">2</text>
+<text x="425" y="94.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">PC12</text>
+<circle cx="572" cy="91" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="94.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">39</text>
+<text x="545" y="94.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">VSYS</text>
+<circle cx="398" cy="110" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="113.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">3</text>
+<text x="425" y="113.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="start">GND</text>
+<circle cx="572" cy="110" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="113.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">38</text>
+<text x="545" y="113.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="end">GND</text>
+<circle cx="398" cy="129" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">4</text>
+<text x="425" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">PC11</text>
+<circle cx="572" cy="129" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">37</text>
+<text x="545" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">ON</text>
+<circle cx="398" cy="148" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="151.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">5</text>
+<text x="425" y="151.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">PC10</text>
+<circle cx="572" cy="148" r="3.2" fill="#e6e2d8" stroke="#e6e2d8" stroke-width="1"/>
+<text x="563" y="151.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">36</text>
+<text x="545" y="151.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e6e2d8" text-anchor="end">3V3</text>
+<circle cx="398" cy="167" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="170.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">6</text>
+<text x="425" y="170.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">PC9</text>
+<circle cx="572" cy="167" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="563" y="170.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">35</text>
+<text x="545" y="170.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="end">PB5</text>
+<circle cx="398" cy="186" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">7</text>
+<text x="425" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC8</text>
+<circle cx="572" cy="186" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="563" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">34</text>
+<text x="545" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="end">PB4</text>
+<circle cx="398" cy="205" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="208.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">8</text>
+<text x="425" y="208.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="start">GND</text>
+<circle cx="572" cy="205" r="3.2" fill="#a1a1aa" stroke="#a1a1aa" stroke-width="1"/>
+<text x="563" y="208.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">33</text>
+<text x="545" y="208.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#a1a1aa" text-anchor="end">GND</text>
+<circle cx="398" cy="224" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">9</text>
+<text x="425" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC7</text>
+<circle cx="572" cy="224" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">32</text>
+<text x="545" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">PB3</text>
+<circle cx="398" cy="243" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">10</text>
+<text x="425" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC3</text>
+<circle cx="572" cy="243" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">31</text>
+<text x="545" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">PB2</text>
+<circle cx="398" cy="262" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">11</text>
+<text x="425" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC2</text>
+<circle cx="572" cy="262" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">30</text>
+<text x="545" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">RUN</text>
+<circle cx="398" cy="281" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">12</text>
+<text x="425" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC1</text>
+<circle cx="572" cy="281" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">29</text>
+<text x="545" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">PB1</text>
+<circle cx="398" cy="300" r="3.2" fill="#a1a1aa" stroke="#a1a1aa" stroke-width="1"/>
+<text x="407" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">13</text>
+<text x="425" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#a1a1aa" text-anchor="start">GND</text>
+<circle cx="572" cy="300" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">28</text>
+<text x="545" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="end">GND</text>
+<circle cx="398" cy="319" r="3.2" fill="#e5a33a" stroke="#e5a33a" stroke-width="1"/>
+<text x="407" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">14</text>
+<text x="425" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#e5a33a" text-anchor="start">PC0</text>
+<circle cx="572" cy="319" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">27</text>
+<text x="545" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">PB11</text>
+<circle cx="398" cy="338" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">15</text>
+<text x="425" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="start">PB14</text>
+<line x1="423" y1="338" x2="455" y2="338" stroke="#6b6b74" stroke-width="1"/>
+<circle cx="572" cy="338" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">26</text>
+<text x="545" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="end">PB12</text>
+<circle cx="398" cy="357" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="407" y="360.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="start">16</text>
+<text x="425" y="360.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="start">PB13</text>
+<line x1="423" y1="357" x2="455" y2="357" stroke="#6b6b74" stroke-width="1"/>
+<circle cx="572" cy="357" r="3.2" fill="#0e0e10" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="563" y="360.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="400" fill="#6b6b74" text-anchor="end">25</text>
+<text x="545" y="360.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#6b6b74" text-anchor="end">GND</text>
+<rect x="40" y="83" width="180" height="258" rx="8" fill="#151518" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+<text x="130" y="101" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#f4f4f5" text-anchor="middle">e-paper module</text>
+<text x="130" y="115" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#6b6b74" text-anchor="middle">Waveshare 1.54″ V2</text>
+<line x1="220" y1="186" x2="398" y2="186" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="186" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">BUSY</text>
+<text x="52" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 7</text>
+<line x1="220" y1="224" x2="398" y2="224" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="224" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">RST</text>
+<text x="52" y="227.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 9</text>
+<line x1="220" y1="243" x2="398" y2="243" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="243" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">CS</text>
+<text x="52" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 10</text>
+<line x1="220" y1="262" x2="398" y2="262" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="262" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">DC</text>
+<text x="52" y="265.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 11</text>
+<line x1="220" y1="281" x2="398" y2="281" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="281" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">DIN</text>
+<text x="52" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 12</text>
+<line x1="220" y1="300" x2="398" y2="300" stroke="#a1a1aa" stroke-width="1.8"/>
+<circle cx="220" cy="300" r="3.2" fill="#a1a1aa" stroke="none" stroke-width="1"/>
+<text x="208" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#a1a1aa" text-anchor="end">GND</text>
+<text x="52" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 13</text>
+<line x1="220" y1="319" x2="398" y2="319" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="220" cy="319" r="3.2" fill="#e5a33a" stroke="none" stroke-width="1"/>
+<text x="208" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="end">CLK</text>
+<text x="52" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 14</text>
+<path d="M220 129 H300 V34 H640 V148 H572" stroke="#e6e2d8" fill="none" stroke-width="1.8"/>
+<circle cx="220" cy="129" r="3.2" fill="#e6e2d8" stroke="none" stroke-width="1"/>
+<text x="208" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e6e2d8" text-anchor="end">VCC</text>
+<text x="52" y="132.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="start">pin 36</text>
+<line x1="572" y1="167" x2="670" y2="167" stroke="#e5a33a" stroke-width="1.8"/>
+<line x1="670" y1="167" x2="688" y2="159" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="670" cy="167" r="2.2" fill="#0e0e10" stroke="#e5a33a" stroke-width="1.2"/>
+<circle cx="690" cy="167" r="2.2" fill="#0e0e10" stroke="#e5a33a" stroke-width="1.2"/>
+<line x1="690" y1="167" x2="720" y2="167" stroke="#a1a1aa" stroke-width="1.8"/>
+<text x="732" y="170.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="start">B  right</text>
+<line x1="572" y1="186" x2="670" y2="186" stroke="#e5a33a" stroke-width="1.8"/>
+<line x1="670" y1="186" x2="688" y2="178" stroke="#e5a33a" stroke-width="1.8"/>
+<circle cx="670" cy="186" r="2.2" fill="#0e0e10" stroke="#e5a33a" stroke-width="1.2"/>
+<circle cx="690" cy="186" r="2.2" fill="#0e0e10" stroke="#e5a33a" stroke-width="1.2"/>
+<line x1="690" y1="186" x2="720" y2="186" stroke="#a1a1aa" stroke-width="1.8"/>
+<text x="732" y="189.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#e5a33a" text-anchor="start">A  left</text>
+<line x1="720" y1="167" x2="720" y2="205" stroke="#a1a1aa" stroke-width="1.8"/>
+<line x1="572" y1="205" x2="720" y2="205" stroke="#a1a1aa" stroke-width="1.8"/>
+<text x="732" y="208.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#a1a1aa" text-anchor="start">GND</text>
+<rect x="700" y="213" width="240" height="141" rx="8" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="820" y="229" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#a1a1aa" text-anchor="middle">kept for the NFC part (I2C)</text>
+<line x1="572" y1="243" x2="700" y2="243" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="712" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">power switch</text>
+<text x="928" y="246.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="end">pin 31</text>
+<line x1="572" y1="281" x2="700" y2="281" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="712" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">IRQ</text>
+<text x="928" y="284.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="end">pin 29</text>
+<line x1="572" y1="300" x2="700" y2="300" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="712" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">GND</text>
+<text x="928" y="303.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="end">pin 28</text>
+<line x1="572" y1="319" x2="700" y2="319" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="712" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">SCL</text>
+<text x="928" y="322.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="end">pin 27</text>
+<line x1="572" y1="338" x2="700" y2="338" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="712" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#a1a1aa" text-anchor="start">SDA</text>
+<text x="928" y="341.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="400" fill="#6b6b74" text-anchor="end">pin 26</text>
+<text x="20" y="372" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">Physical pins count from 1 at the USB</text>
+<text x="20" y="388" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">end, down the left side, then up the</text>
+<text x="20" y="404" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">right side to 40. Pins 17 to 24 are</text>
+<text x="20" y="420" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">not fitted.</text>
+<text x="20" y="436" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start"></text>
+<text x="20" y="452" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">Signals: amber. 3.3 V: white. Ground:</text>
+<text x="20" y="468" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">grey. The firmware enables the button</text>
+<text x="20" y="484" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">pull-ups, so a button needs no resistor.</text>
+<text x="700" y="400" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">Struck through: leave unconnected.</text>
+<text x="700" y="416" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">Pin 1 is toggled by the bootloader.</text>
+<text x="700" y="432" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#a1a1aa" text-anchor="start">Pins 15 and 16 are the Xous console.</text>
+</svg>

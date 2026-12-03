@@ -601,6 +601,95 @@ def pico2_pile():
     s.text(560, 398, "Every board keeps its own USB for power and flashing. Join all the grounds.", size=11, fill=FG2, anchor="middle")
     s.save("pico2-pile.svg")
 
+
+DABAO_LEFT = ["PC13", "PC12", "GND", "PC11", "PC10", "PC9", "PC8", "GND", "PC7", "PC3", "PC2", "PC1", "GND", "PC0", "PB14", "PB13", None, None, None, None]
+DABAO_RIGHT = ["VBUS", "VSYS", "GND", "ON", "3V3", "PB5", "PB4", "GND", "PB3", "PB2", "RUN", "PB1", "GND", "PB11", "PB12", "GND", None, None, None, None]  # pins 40 down to 21
+
+
+def dabao(s, x, y, used, avoid=(), pitch=19):
+    """A Dabao seen component side up, USB at the top. It has the Pico's outline with pins 17 to 24 not fitted.
+    Returns {pin number: (x, y)}. `used` maps a pin to a colour; pins in `avoid` are struck through."""
+    w, h = 190, 52 + pitch * 20
+    s.rect(x, y, w, h, fill=BG2, stroke=LINE, r=6)
+    s.rect(x + w / 2 - 14, y - 6, 28, 16, fill=FG3, stroke="none", r=3)  # the USB plug
+    s.text(x + w / 2 - 22, y + h - 10, "Dabao", size=12, fill=FG, anchor="middle", weight=600)
+    s.text(x + w / 2 + 32, y + h - 10, "Baochip-1x", size=9, fill=FG3, anchor="middle", mono=True)
+    pads = {}
+    for i in range(20):
+        yy = y + 24 + i * pitch
+        for n, px, name, side in ((i + 1, x + 8, DABAO_LEFT[i], -1), (40 - i, x + w - 8, DABAO_RIGHT[i], 1)):
+            if name is None:
+                continue
+            c = used.get(n)
+            s.circle(px, yy, 3.2, fill=c or BG, stroke=c or LINE, sw=1)
+            pads[n] = (px, yy)
+            fg = c or (FG3 if name == "GND" or n in avoid else FG2)
+            anchor = "start" if side < 0 else "end"
+            lx = px + 9 if side < 0 else px - 9
+            s.text(lx, yy + 3.5, f"{n}", size=8, fill=FG3, anchor=anchor, mono=True)
+            lx2 = lx + 18 if side < 0 else lx - 18
+            s.text(lx2, yy + 3.5, name, size=9.5, fill=fg, anchor=anchor, mono=True, weight=500 if c else 400)
+            if n in avoid:
+                x0, x1 = (lx2 - 2, lx2 + 30) if side < 0 else (lx2 - 30, lx2 + 2)
+                s.line(x0, yy, x1, yy, color=FG3, sw=1)
+    return pads
+
+
+def dabao_wiring():
+    """One Dabao with the Waveshare module and the two buttons, and the pins kept for an NFC part."""
+    s = Svg(960, 500, "Wiring a Dabao for the badge")
+    s.text(480, 20, "A Dabao on the bench: the Waveshare 1.54″ module and two buttons", size=13, fill=FG, anchor="middle", weight=600)
+    SIG, PWR, GNDC = AMBER, PAPER, FG2
+    used = {36: PWR, 13: GNDC, 33: GNDC, 7: SIG, 9: SIG, 10: SIG, 11: SIG, 12: SIG, 14: SIG, 34: SIG, 35: SIG}
+    pads = dabao(s, 390, 48, used, avoid=(1, 15, 16))
+    # the module, on the left: each pin on the row of the Dabao pin it goes to
+    header = [("BUSY", 7, SIG), ("RST", 9, SIG), ("CS", 10, SIG), ("DC", 11, SIG), ("DIN", 12, SIG), ("GND", 13, GNDC), ("CLK", 14, SIG)]
+    mx = 220
+    vy = pads[4][1]
+    my0, my1 = vy - 46, pads[14][1] + 22
+    s.rect(mx - 180, my0, 180, my1 - my0, fill=BG2, stroke=LINE, r=8)
+    s.text(mx - 90, my0 + 18, "e-paper module", size=11, fill=FG, anchor="middle", weight=600)
+    s.text(mx - 90, my0 + 32, "Waveshare 1.54″ V2", size=9, fill=FG3, anchor="middle", mono=True)
+    for name, pin, c in header:
+        px, py = pads[pin]
+        s.line(mx, py, px, py, color=c, sw=1.8)
+        s.circle(mx, py, 3.2, fill=c, stroke="none")
+        s.text(mx - 12, py + 3.5, name, size=10, fill=c, anchor="end", mono=True, weight=500)
+        s.text(mx - 168, py + 3.5, f"pin {pin}", size=8.5, fill=FG3, mono=True)
+    # VCC is the one wire to the other side: over the top of the board to 3V3 on pin 36
+    px, py = pads[36]
+    s.path(f"M{mx} {vy} H300 V34 H640 V{py} H{px}", stroke=PWR, sw=1.8)
+    s.circle(mx, vy, 3.2, fill=PWR, stroke="none")
+    s.text(mx - 12, vy + 3.5, "VCC", size=10, fill=PWR, anchor="end", mono=True, weight=500)
+    s.text(mx - 168, vy + 3.5, "pin 36", size=8.5, fill=FG3, mono=True)
+    # the buttons, each between its pin and the ground on pin 33
+    y33 = pads[33][1]
+    for name, pin in (("B  right", 35), ("A  left", 34)):
+        px, py = pads[pin]
+        s.line(px, py, 670, py, color=SIG, sw=1.8)
+        s.line(670, py, 688, py - 8, color=SIG, sw=1.8)  # the open contact
+        s.circle(670, py, 2.2, fill=BG, stroke=SIG, sw=1.2)
+        s.circle(690, py, 2.2, fill=BG, stroke=SIG, sw=1.2)
+        s.line(690, py, 720, py, color=GNDC, sw=1.8)
+        s.text(732, py + 3.5, name, size=10, fill=SIG, mono=True, weight=500)
+    s.line(720, pads[35][1], 720, y33, color=GNDC, sw=1.8)
+    s.line(pads[33][0], y33, 720, y33, color=GNDC, sw=1.8)
+    s.text(732, y33 + 3.5, "GND", size=10, fill=GNDC, mono=True)
+    # kept for an NFC part: nothing is wired here yet
+    nfc = [("power switch", 31), ("IRQ", 29), ("GND", 28), ("SCL", 27), ("SDA", 26)]
+    ny0, ny1 = pads[31][1] - 30, pads[26][1] + 16
+    s.rect(700, ny0, 240, ny1 - ny0, fill="none", stroke=LINE, r=8, dash="5 4")
+    s.text(820, ny0 + 16, "kept for the NFC part (I2C)", size=10, fill=FG2, anchor="middle", weight=600)
+    for name, pin in nfc:
+        px, py = pads[pin]
+        s.line(px, py, 700, py, color=FG3, sw=1.2, dash="4 4")
+        s.text(712, py + 3.5, name, size=9.5, fill=FG2, mono=True)
+        s.text(928, py + 3.5, f"pin {pin}", size=8.5, fill=FG3, anchor="end", mono=True)
+    s.lines(20, 372, ["Physical pins count from 1 at the USB", "end, down the left side, then up the", "right side to 40. Pins 17 to 24 are", "not fitted.", "", "Signals: amber. 3.3 V: white. Ground:", "grey. The firmware enables the button", "pull-ups, so a button needs no resistor."], size=11, fill=FG2, lh=16)
+    s.lines(700, 400, ["Struck through: leave unconnected.", "Pin 1 is toggled by the bootloader.", "Pins 15 and 16 are the Xous console."], size=11, fill=FG2, lh=16)
+    s.save("dabao-wiring.svg")
+
+
 if __name__ == "__main__":
     ceremony()
     pad()
@@ -611,3 +700,4 @@ if __name__ == "__main__":
     pico2_wiring()
     pico2_chip()
     pico2_pile()
+    dabao_wiring()

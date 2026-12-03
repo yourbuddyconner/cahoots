@@ -1,0 +1,4 @@
+# The Xous standard library is published per Rust version (github.com/betrusted-io/rust),
+# so this crate pins the version it was installed for. See the README.
+[toolchain]
+channel = "1.100.0"

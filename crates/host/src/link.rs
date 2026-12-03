@@ -169,6 +169,29 @@ pub struct SerialLink {
     bench: Option<Bench>,
     /// Log lines kept for [`SerialLink::take_logs`], when asked for.
     kept: Option<Vec<String>>,
+    /// Write at most this many bytes, then nothing for this long. See [`pace_from_env`].
+    pace: Option<(usize, std::time::Duration)>,
+    last_write: std::time::Instant,
+}
+
+/// `CAHOOTS_SERIAL_PACE=<bytes>:<ms>` is for a Dabao (`256:3`), whose USB port is run by the
+/// Xous USB service and needs three things from the laptop.
+///
+/// Writes go out in pieces of at most `bytes` with `ms` between them: the service keeps one
+/// received packet at a time, and a second packet that lands before it has copied the first
+/// overwrites it, so a frame longer than a packet sent at full speed arrives damaged.
+///
+/// What the port delivers before the laptop's first write is thrown away
+/// ([`drain_stale`]): the board writes nothing until it hears from the laptop, so those
+/// bytes are what a program that closed the port left in the service, torn.
+///
+/// And [`tail_logs`] sends a zero byte twice a second, which the board takes for a
+/// listener and not for a pile below.
+pub fn pace_from_env() -> Option<(usize, std::time::Duration)> {
+    let v = std::env::var("CAHOOTS_SERIAL_PACE").ok()?;
+    let (bytes, ms) = v.split_once(':')?;
+    let bytes: usize = bytes.parse().ok().filter(|&b| b > 0)?;
+    Some((bytes, std::time::Duration::from_millis(ms.parse().ok()?)))
 }
 
 /// What the bench driver is steering the badge toward.
@@ -359,6 +382,9 @@ impl SerialLink {
             }
         }
         let mut port: Box<dyn serialport::SerialPort> = Box::new(port);
+        if pace_from_env().is_some() {
+            drain_stale(port.as_mut());
+        }
         // Leave both control lines released: the ESP32-S3's USB serial resets the chip, or
         // drops it into its download mode, on the same DTR/RTS dance a flasher uses.
         let _ = port.write_request_to_send(false);
@@ -375,6 +401,8 @@ impl SerialLink {
             errors: 0,
             bench: Bench::from_env(),
             kept: None,
+            pace: pace_from_env(),
+            last_write: std::time::Instant::now(),
         })
     }
 
@@ -488,11 +516,17 @@ impl SerialLink {
     fn push_out(&mut self) {
         while !self.pending.is_empty() {
             let (head, _) = self.pending.as_slices();
+            let head = match self.pace {
+                Some((_, gap)) if self.last_write.elapsed() < gap => return,
+                Some((bytes, _)) => &head[..head.len().min(bytes)],
+                None => head,
+            };
             match self.port.write(head) {
                 Ok(0) => return,
                 Ok(n) => {
                     self.errors = 0;
                     self.pending.drain(..n);
+                    self.last_write = std::time::Instant::now();
                 }
                 Err(e) if e.kind() == io::ErrorKind::TimedOut => return,
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => return,
@@ -611,8 +645,22 @@ impl Link for SerialLink {
     }
 }
 
+/// Read and throw away what a just-opened port delivers in its first 300 ms. See
+/// [`pace_from_env`].
+fn drain_stale(port: &mut dyn serialport::SerialPort) {
+    let until = std::time::Instant::now() + std::time::Duration::from_millis(300);
+    let mut buf = [0u8; 4096];
+    while std::time::Instant::now() < until {
+        match port.read(&mut buf) {
+            Ok(_) => {}
+            Err(_) => std::thread::sleep(std::time::Duration::from_millis(5)),
+        }
+    }
+}
+
 /// Open a board's serial port and print its `Log` frames until the port goes away. Sends
-/// nothing, so the board keeps whatever idea it has of what is plugged into it.
+/// nothing, so the board keeps whatever idea it has of what is plugged into it. (A Dabao is
+/// sent a zero byte twice a second, see [`pace_from_env`].)
 pub fn tail_logs(path: &str, label: &str) -> io::Result<()> {
     let mut port = serialport::new(path, 115_200)
         .timeout(std::time::Duration::from_millis(50))
@@ -620,10 +668,19 @@ pub fn tail_logs(path: &str, label: &str) -> io::Result<()> {
         .map_err(|e| io::Error::other(e.to_string()))?;
     let _ = port.write_request_to_send(false);
     let _ = port.write_data_terminal_ready(false);
+    let listener = pace_from_env().is_some();
+    if listener {
+        drain_stale(port.as_mut());
+    }
+    let mut said = std::time::Instant::now() - PING_EVERY;
     let mut inbox = Inbox::default();
     let mut through = VecDeque::new();
     let mut buf = [0u8; 4096];
     loop {
+        if listener && said.elapsed() >= PING_EVERY {
+            said = std::time::Instant::now();
+            let _ = port.write(&[0]);
+        }
         match port.read(&mut buf) {
             Ok(0) => {}
             Ok(n) => {
