@@ -25,9 +25,9 @@ Anthropic's published attack is far from practical. The NSA also cites findings 
 
 ## What Anthropic found
 
-Public-key cryptography lets people exchange secrets and check signatures without already sharing a secret. RSA and elliptic-curve cryptography depend on mathematical problems that a sufficiently capable quantum computer could solve. Post-quantum cryptography is intended to withstand that kind of attack. Two of the replacements, ML-KEM and ML-DSA, became NIST standards in 2024. They depend on problems involving lattices, mathematical grids in many dimensions.
+Public-key cryptography lets people exchange secrets and check signatures without already sharing a secret. RSA and elliptic-curve cryptography depend on mathematical problems that a sufficiently capable quantum computer could solve. Post-quantum cryptography is intended to withstand that kind of attack. Two of the replacements, [ML-KEM](https://csrc.nist.gov/pubs/fips/203/final) and [ML-DSA](https://csrc.nist.gov/pubs/fips/204/final), became NIST standards in 2024. They depend on problems involving lattices, mathematical grids in many dimensions.
 
-Anthropic reported that Claude found a quantum algorithm that makes progress on those lattice problems. At the sizes used in the standards, the attack would require an impractical amount of computation. Anthropic found no improvement for ordinary computers and still considers ML-KEM and ML-DSA among the strongest available choices. But the result has lowered its long-term confidence in this family of lattices. [Tenable's summary](https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security) explains the findings and their limits.
+Anthropic reported that Claude found a quantum algorithm that makes progress on those lattice problems. At the sizes used in the standards, the attack would require an impractical amount of computation. Anthropic found no improvement for ordinary computers and still considers ML-KEM and ML-DSA among the strongest available choices. But the result has lowered its long-term confidence in this family of lattices. Anthropic published [the papers and their proofs](https://github.com/anthropics/formal-math/tree/main/lattices).
 
 The [cryptographers who reviewed the work](https://cirg.org/statements/1/) say the attack falls far short of compromising today's standards. Calling an algorithm post-quantum still depends on our understanding of the mathematics behind it.
 
@@ -43,9 +43,9 @@ Bits of security estimate how much work an attacker would need to do. About 128 
 
 Here's a hypothetical example. Bitcoin's curve, secp256k1, has about 128 bits of security against ordinary computers. Suppose a new attack cut that to 64. No key would break that day just because someone published the attack. But breaking one would come within reach of a large, funded effort. People whose coins were protected by exposed public keys would have to move them to protection the attack couldn't defeat.
 
-That estimate only makes sense if we say what kind of computer the attacker has. For symmetric ciphers such as AES or ChaCha20, which use a shared secret key, a quantum computer's search speed-up roughly halves the security bits. A 256-bit key would provide about 128 bits against that attack. That is an estimate for searching for the key. It doesn't establish the security of everything around it.
+That estimate only makes sense if we say what kind of computer the attacker has. For symmetric ciphers such as AES or ChaCha20, which use a shared secret key, a quantum computer's [search speed-up](https://arxiv.org/abs/quant-ph/9605043) roughly halves the security bits. A 256-bit key would provide about 128 bits against that attack. That is an estimate for searching for the key. It doesn't establish the security of everything around it.
 
-RSA and elliptic curves have a different problem. A sufficiently capable quantum computer running Shor's algorithm could break them outright by solving the mathematics they depend on. That threatens both encrypted exchanges and digital signatures, which let software check who approved something. P-256, the curve Cahoots uses for signatures, is in this group.
+RSA and elliptic curves have a different problem. A sufficiently capable quantum computer running [Shor's algorithm](https://arxiv.org/abs/quant-ph/9508027) could break them outright by solving the mathematics they depend on. That threatens both encrypted exchanges and digital signatures, which let software check who approved something. P-256, the curve Cahoots uses for signatures, is in this group.
 
 The NSA supplied P-256's constants in 1997 without explaining their origin; secp256k1 has almost no such arbitrary constants, and RSA has no comparable set because you generate your own primes. All three are vulnerable to Shor's algorithm regardless of that history.
 
@@ -53,26 +53,26 @@ You may also have seen Anthropic's October work on P-256. [Anthropic traced its 
 
 ## When could such a quantum computer exist?
 
-Nobody knows the date. No quantum computer today can break a real RSA or elliptic-curve key of the sizes used in practice. [Russ Fein's discussion of Q-Day](https://russfein.substack.com/p/what-and-when-is-q-day) explains the gap between knowing an attack and having a machine that can run it.
+Nobody knows the date. No quantum computer today can break a real RSA or elliptic-curve key of the sizes used in practice.
 
 In May 2025, Google's Craig Gidney [estimated that factoring RSA-2048 would take fewer than a million noisy qubits running for under a week](https://arxiv.org/abs/2505.15917). His 2019 estimate had been about twenty million qubits. These are estimates of the hardware an attack would require.
 
-The Global Risk Institute's [2025 expert survey](https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/) put the chance of such a machine within ten years between 28 and 49 percent. The NSA's earlier [CNSA 2.0 timetable](https://en.wikipedia.org/wiki/Commercial_National_Security_Algorithm_Suite) set 2035 as the deadline for national security systems. I wouldn't treat a migration deadline as a prediction of when the machine will exist.
+The Global Risk Institute's [2025 expert survey](https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/) put the chance of such a machine within ten years between 28 and 49 percent. The NSA's earlier [CNSA 2.0 timetable](https://www.nsa.gov/Resources/CNSA-Suite/) set 2035 as the deadline for national security systems. I wouldn't treat a migration deadline as a prediction of when the machine will exist.
 
 ## Where Cahoots stands
 
 I started with the one-time pad because I wanted a way to keep messages private even if researchers found ways to break public-key cryptography. People meet in person to form a circle. Their devices contribute random bytes and combine them into the pad. Everyone compares six words on their screens to check that they agree.
 
-For a pure-pad message, the device combines each byte of the message with a fresh byte of the pad. An attacker who has only that encrypted message cannot recover it by doing more computation. The confidentiality claim depends on the pad being truly random, secret and used once. It has no hardness assumption for an ordinary or quantum computer to overturn.
+For a pure-pad message, the device combines each byte of the message with a fresh byte of the pad. An attacker who has only that encrypted message cannot recover it by doing more computation. Claude Shannon [proved this in 1949](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x). The confidentiality claim depends on the pad being truly random, secret and used once. It has no hardness assumption for an ordinary or quantum computer to overturn.
 
 Every device must contribute the required hardware randomness for the circle to qualify. A circle that includes software-generated randomness has computational protection. Every member holds the whole pad, so a member can disclose it. A compromised device can expose the secrets it holds. I don't describe the whole system as unconditionally secure.
 
-The other layers protect the exchange of those bytes and the other things people do with a circle. Their failures have different consequences.
+The other layers protect the exchange of those bytes and the other things people do with a circle. Their failures have different consequences. The [protocol specification](/docs/#/protocol) and the [security guide](/docs/#/security) have the details.
 
 | Part | What protects it today | What a quantum attack would mean |
 |---|---|---|
 | Pure-pad messages | Truly random pad bytes, kept secret and used only once | More computing power cannot recover the message under those conditions. A recording of the ceremony has the separate limits below. |
-| The exchange during the ceremony | X-Wing combines X25519, an elliptic curve, with ML-KEM-768; ChaCha20-Poly1305 encrypts the contributions | Breaking the curve alone would not defeat the combined key exchange. Protection still depends on ML-KEM and the encryption around it. |
+| The exchange during the ceremony | [X-Wing](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/) combines X25519, an elliptic curve, with ML-KEM-768; ChaCha20-Poly1305 encrypts the contributions | Breaking the curve alone would not defeat the combined key exchange. Protection still depends on ML-KEM and the encryption around it. |
 | Circle chat | ChaCha20-Poly1305 with 256-bit keys derived from a separate circle root | The key-search estimate is roughly 128 bits. This remains conventional encryption, and someone who gets the root can read the chat. |
 | Channels | ChaCha20-Poly1305 with keys generated by the owner's device; P-256 signatures on posts | Encryption and signatures have separate risks. The signatures are vulnerable even if the encryption holds. |
 | Signed approvals, grants, and membership records | P-256 signatures | An attacker who can break P-256 could forge these signatures. |
